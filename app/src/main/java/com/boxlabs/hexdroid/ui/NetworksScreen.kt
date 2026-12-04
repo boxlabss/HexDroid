@@ -378,6 +378,32 @@ private fun NetworkDetailPane(
     val isConnecting = conn?.connecting == true
     val status = conn?.status ?: stringResource(R.string.networks_disconnect)
     val index = orderedIds.indexOf(profile.id)
+    var confirmDelete by remember(profile.id) { mutableStateOf(false) }
+
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            icon = { Icon(Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+            title = { Text(stringResource(R.string.network_delete_title, profile.name)) },
+            text = { Text(stringResource(R.string.network_delete_body)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmDelete = false
+                        onDelete(profile.id)
+                        onActionTaken()
+                    },
+                    modifier = Modifier.focusHighlight(RoundedCornerShape(50)),
+                ) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { confirmDelete = false },
+                    modifier = Modifier.tvInitialFocus().focusHighlight(RoundedCornerShape(50)),
+                ) { Text(stringResource(R.string.cancel)) }
+            },
+        )
+    }
 
     // Bouncer discovery only applies to a live root bouncer profile: an imported
     // per-upstream clone binds to one upstream and never sees the discovery list.
@@ -491,7 +517,7 @@ private fun NetworkDetailPane(
         HorizontalDivider()
 
         OutlinedButton(
-            onClick = { onDelete(profile.id); onActionTaken() },
+            onClick = { confirmDelete = true },
             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
             modifier = Modifier.fillMaxWidth().focusHighlight(RoundedCornerShape(50)),
         ) {

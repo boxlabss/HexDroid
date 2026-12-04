@@ -50,8 +50,8 @@ import com.boxlabs.hexdroid.data.ChannelPrefs
 import com.boxlabs.hexdroid.data.EventPrefs
 
 /**
- * Settings for one channel or query: muting its notifications, extra highlight words, and (for a
- * channel) its own event visibility. Changes apply on Save.
+ * Settings for one channel or query: muting its notifications, for good or for an hour, extra
+ * highlight words, and (for a channel) its own event visibility. Changes apply on Save.
  */
 @Composable
 fun ChannelSettingsDialog(
@@ -114,6 +114,11 @@ fun ChannelSettingsDialog(
                             modifier = Modifier.focusHighlight(RoundedCornerShape(50)),
                         ) { Text(stringResource(R.string.channel_settings_unmute_now)) }
                     }
+                } else if (!muted) {
+                    TextButton(
+                        onClick = { mutedUntil = System.currentTimeMillis() + 60 * 60_000L },
+                        modifier = Modifier.focusHighlight(RoundedCornerShape(50)),
+                    ) { Text(stringResource(R.string.notif_mute_hour)) }
                 }
                 if (isChannel) {
                     OutlinedTextField(

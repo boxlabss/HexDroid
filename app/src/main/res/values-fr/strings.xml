@@ -460,7 +460,6 @@
     <string name="list_title">Liste des canaux</string>
 
     <!-- Chat screen — channel tools -->
-    <string name="chat_fetch_modes">Obtenir les modes actuels</string>
     <string name="chat_key_password_label">Clé / mot de passe</string>
     <string name="chat_max_users_label">Nb max utilisateurs</string>
     <string name="chat_message_label">Message</string>
@@ -692,7 +691,6 @@
     <string name="settings_custom_font">Fichier de police personnalisé…</string>
     <!-- ChatScreen: channel mode panel -->
     <string name="chat_topic_panel">Sujet</string>
-    <string name="chat_modes_panel">Modes du salon</string>
     <string name="chat_mode_no_external">Pas de messages externes</string>
     <string name="chat_mode_no_external_desc">Bloquer les messages des utilisateurs non présents dans le salon</string>
     <string name="chat_mode_ops_topic">Seuls les ops peuvent changer le sujet</string>
@@ -874,6 +872,26 @@
     <string name="metadata_homepage">URL du site web</string>
     <string name="metadata_pronouns">Pronoms</string>
     <string name="metadata_bio">Biographie</string>
+    <!-- Channel tools: tabs, channel profile (draft/metadata-2) and mode groups -->
+    <string name="chan_tools_tab_channel">Salon</string>
+    <string name="chan_tools_tab_modes">Modes</string>
+    <string name="chan_tools_tab_people">Personnes</string>
+    <string name="chan_tools_refresh">Actualiser</string>
+    <string name="chan_topic_undo">Annuler les modifications</string>
+    <string name="chan_profile_title">Profil du salon</string>
+    <string name="chan_profile_desc">L\'image et le nom affichés pour ce salon dans les listes de conversations et les notifications, dans HexDroid et les autres clients qui gèrent les métadonnées de salon.</string>
+    <string name="chan_profile_unsupported">Les images et noms de salon nécessitent un serveur avec draft/metadata-2, ce que celui-ci ne propose pas.</string>
+    <string name="chan_profile_avatar">Adresse de l\'image (https)</string>
+    <string name="chan_profile_avatar_error">Utilisez une adresse commençant par https://</string>
+    <string name="chan_profile_display_name">Nom affiché</string>
+    <string name="chan_profile_save">Enregistrer le profil</string>
+    <string name="chan_profile_saved">Enregistré</string>
+    <string name="chan_profile_waiting">Envoyé. En attente du serveur.</string>
+    <string name="chan_profile_no_reply">Le serveur n\'a pas confirmé. S\'il a refusé, la raison figure dans l\'onglet du serveur.</string>
+    <string name="chan_profile_clear_hint">Videz un champ et enregistrez pour le supprimer.</string>
+    <string name="chan_modes_joining">Accès</string>
+    <string name="chan_modes_messages">Messages</string>
+    <string name="chan_modes_listing">Sujet et visibilité</string>
 
     <!-- IRCv3 account registration (draft/account-registration) -->
     <string name="menu_register_account">Créer un compte</string>
@@ -2037,4 +2055,16 @@
     <string name="theme_colour_custom">Personnalisée</string>
     <string name="setting_bubbles">Bulles de conversation</string>
     <string name="setting_bubbles_desc">Les notifications de message proposent d’ouvrir la conversation dans une bulle flottante. Désactivez pour retirer le bouton de bulle et fermer les bulles ouvertes. Android décide aussi, dans ses paramètres de notification, quelles conversations peuvent s’afficher en bulle.</string>
+
+    <!-- Topic, paste upload, delete confirmations, passphrase -->
+    <string name="topic_clear">Effacer le sujet</string>
+    <string name="paste_upload_to">Téléversé sur %1$s</string>
+    <string name="paste_upload_to_filehost">Utilise le service de téléversement de ce réseau</string>
+    <string name="network_delete_title">Supprimer %1$s ?</string>
+    <string name="network_delete_body">Ses paramètres, ses mots de passe enregistrés, son certificat client, ses clés de chiffrement et les paramètres de ses canaux sont supprimés de cet appareil. Les journaux de discussion enregistrés sont conservés. Cette action est irréversible.</string>
+    <string name="script_remove_title">Supprimer %1$s ?</string>
+    <string name="script_remove_body">Le script est supprimé de cet appareil. Cette action est irréversible.</string>
+    <string name="script_remove_body_bundled">« Restaurer les scripts par défaut » le fait revenir, mais les modifications qui y ont été apportées sont perdues.</string>
+    <string name="passphrase_show">Afficher la phrase secrète</string>
+    <string name="passphrase_hide">Masquer la phrase secrète</string>
 </resources>

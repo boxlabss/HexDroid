@@ -460,7 +460,6 @@
     <string name="list_title">Lista canali</string>
 
     <!-- Chat screen — channel tools -->
-    <string name="chat_fetch_modes">Ottieni modalità correnti</string>
     <string name="chat_key_password_label">Chiave / password</string>
     <string name="chat_max_users_label">Utenti massimi</string>
     <string name="chat_message_label">Messaggio</string>
@@ -692,7 +691,6 @@
     <string name="settings_custom_font">File font personalizzato…</string>
     <!-- ChatScreen: channel mode panel -->
     <string name="chat_topic_panel">Topic</string>
-    <string name="chat_modes_panel">Modi del canale</string>
     <string name="chat_mode_no_external">Nessun messaggio esterno</string>
     <string name="chat_mode_no_external_desc">Blocca i messaggi dagli utenti non nel canale</string>
     <string name="chat_mode_ops_topic">Solo gli op possono cambiare il topic</string>
@@ -874,6 +872,26 @@
     <string name="metadata_homepage">URL della homepage</string>
     <string name="metadata_pronouns">Pronomi</string>
     <string name="metadata_bio">Biografia</string>
+    <!-- Channel tools: tabs, channel profile (draft/metadata-2) and mode groups -->
+    <string name="chan_tools_tab_channel">Canale</string>
+    <string name="chan_tools_tab_modes">Modi</string>
+    <string name="chan_tools_tab_people">Persone</string>
+    <string name="chan_tools_refresh">Aggiorna</string>
+    <string name="chan_topic_undo">Annulla modifiche</string>
+    <string name="chan_profile_title">Profilo del canale</string>
+    <string name="chan_profile_desc">L\'immagine e il nome mostrati per questo canale negli elenchi delle conversazioni e nelle notifiche, in HexDroid e negli altri client che supportano i metadati dei canali.</string>
+    <string name="chan_profile_unsupported">Immagini e nomi dei canali richiedono un server con draft/metadata-2, e questo non lo offre.</string>
+    <string name="chan_profile_avatar">Indirizzo dell\'immagine (https)</string>
+    <string name="chan_profile_avatar_error">Usa un indirizzo che inizi con https://</string>
+    <string name="chan_profile_display_name">Nome visualizzato</string>
+    <string name="chan_profile_save">Salva profilo</string>
+    <string name="chan_profile_saved">Salvato</string>
+    <string name="chan_profile_waiting">Inviato. In attesa del server.</string>
+    <string name="chan_profile_no_reply">Il server non l\'ha confermato. Se ha rifiutato, il motivo è nella scheda del server.</string>
+    <string name="chan_profile_clear_hint">Svuota un campo e salva per rimuoverlo.</string>
+    <string name="chan_modes_joining">Accesso</string>
+    <string name="chan_modes_messages">Messaggi</string>
+    <string name="chan_modes_listing">Argomento e visibilità</string>
 
     <!-- IRCv3 account registration (draft/account-registration) -->
     <string name="menu_register_account">Registra un account</string>
@@ -2037,4 +2055,16 @@
     <string name="theme_colour_custom">Personalizzato</string>
     <string name="setting_bubbles">Bolle delle conversazioni</string>
     <string name="setting_bubbles_desc">Le notifiche dei messaggi propongono di aprire la conversazione in una bolla mobile. Disattiva per togliere il pulsante della bolla e chiudere le bolle aperte. Android decide anche, nelle sue impostazioni delle notifiche, quali conversazioni possono apparire come bolla.</string>
+
+    <!-- Topic, paste upload, delete confirmations, passphrase -->
+    <string name="topic_clear">Cancella argomento</string>
+    <string name="paste_upload_to">Caricato su %1$s</string>
+    <string name="paste_upload_to_filehost">Usa il servizio di caricamento di questa rete</string>
+    <string name="network_delete_title">Eliminare %1$s?</string>
+    <string name="network_delete_body">Le sue impostazioni, le password salvate, il certificato client, le chiavi di cifratura e le impostazioni dei canali vengono rimossi da questo dispositivo. I log delle chat salvati restano. Non si può annullare.</string>
+    <string name="script_remove_title">Rimuovere %1$s?</string>
+    <string name="script_remove_body">Lo script viene eliminato da questo dispositivo. Non si può annullare.</string>
+    <string name="script_remove_body_bundled">«Ripristina gli script predefiniti» lo riporta, ma le modifiche fatte vanno perse.</string>
+    <string name="passphrase_show">Mostra la passphrase</string>
+    <string name="passphrase_hide">Nascondi la passphrase</string>
 </resources>

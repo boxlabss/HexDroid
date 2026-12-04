@@ -96,8 +96,8 @@ internal fun PresenceDot(online: Boolean?, modifier: Modifier = Modifier, descri
 }
 
 /**
- * The notify list of one network: who is watched with MONITOR, whether each is online, and
- * fields to add and remove nicks.
+ * The notify list of one network: who is watched with MONITOR, whether each is online (online
+ * first), and fields to add nicks, several at once separated by spaces or commas, and remove them.
  */
 @Composable
 fun NotifyListDialog(
@@ -113,15 +113,27 @@ fun NotifyListDialog(
     onRemove: (String) -> Unit,
     onOpenQuery: (String) -> Unit,
     onDismiss: () -> Unit,
+    avatarFor: (String) -> String? = { null },
 ) {
     var newNick by remember { mutableStateOf("") }
     fun add() {
-        val n = newNick.trim()
-        if (n.isNotEmpty() && ' ' !in n && ',' !in n) {
-            onAdd(n)
-            newNick = ""
+        val toAdd = newNick.split(Regex("[\\s,]+")).filter { it.isNotEmpty() }.distinctBy { it.lowercase(Locale.ROOT) }
+        if (toAdd.isEmpty()) return
+        toAdd.forEach(onAdd)
+        newNick = ""
+    }
+    fun statusOf(nick: String): Boolean? {
+        val fold = nick.lowercase(Locale.ROOT)
+        return when {
+            !connected -> null
+            fold in online -> true
+            fold in offline -> false
+            else -> null
         }
     }
+    val shown = nicks.distinctBy { it.lowercase(Locale.ROOT) }
+        .sortedWith(compareBy({ statusOf(it) != true }, { it.lowercase(Locale.ROOT) }))
+    val withAvatars = shown.any { avatarFor(it) != null }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.notify_list_title, networkName)) },
@@ -142,7 +154,7 @@ fun NotifyListDialog(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(
                         value = newNick,
-                        onValueChange = { newNick = it.replace(" ", "") },
+                        onValueChange = { newNick = it },
                         singleLine = true,
                         label = { Text(stringResource(R.string.notify_add_hint)) },
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
@@ -164,14 +176,8 @@ fun NotifyListDialog(
                     )
                 } else {
                     LazyColumn(Modifier.fillMaxWidth().heightIn(max = 300.dp)) {
-                        items(nicks.distinctBy { it.lowercase(Locale.ROOT) }, key = { it.lowercase(Locale.ROOT) }) { nick ->
-                            val fold = nick.lowercase(Locale.ROOT)
-                            val state: Boolean? = when {
-                                !connected -> null
-                                fold in online -> true
-                                fold in offline -> false
-                                else -> null
-                            }
+                        items(shown, key = { it.lowercase(Locale.ROOT) }) { nick ->
+                            val state = statusOf(nick)
                             Row(
                                 Modifier
                                     .fillMaxWidth()
@@ -181,7 +187,11 @@ fun NotifyListDialog(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
-                                PresenceDot(state)
+                                if (withAvatars) {
+                                    ConversationAvatar(avatarFor(nick), size = 28.dp, watched = true, presence = state, describePresence = false)
+                                } else {
+                                    PresenceDot(state)
+                                }
                                 Column(Modifier.weight(1f)) {
                                     Text(nick, style = MaterialTheme.typography.bodyLarge)
                                     Text(

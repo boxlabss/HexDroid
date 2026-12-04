@@ -460,7 +460,6 @@
     <string name="list_title">Lista kanałów</string>
 
     <!-- Chat screen — channel tools -->
-    <string name="chat_fetch_modes">Pobierz aktualne tryby</string>
     <string name="chat_key_password_label">Klucz / hasło</string>
     <string name="chat_max_users_label">Maks. użytkownicy</string>
     <string name="chat_message_label">Wiadomość</string>
@@ -692,7 +691,6 @@
     <string name="settings_custom_font">Niestandardowy plik czcionki…</string>
     <!-- ChatScreen: channel mode panel -->
     <string name="chat_topic_panel">Temat</string>
-    <string name="chat_modes_panel">Tryby kanału</string>
     <string name="chat_mode_no_external">Brak zewnętrznych wiadomości</string>
     <string name="chat_mode_no_external_desc">Blokuj wiadomości od użytkowników spoza kanału</string>
     <string name="chat_mode_ops_topic">Tylko opowie mogą zmieniać temat</string>
@@ -874,6 +872,26 @@
     <string name="metadata_homepage">Adres URL strony domowej</string>
     <string name="metadata_pronouns">Zaimki</string>
     <string name="metadata_bio">O sobie</string>
+    <!-- Channel tools: tabs, channel profile (draft/metadata-2) and mode groups -->
+    <string name="chan_tools_tab_channel">Kanał</string>
+    <string name="chan_tools_tab_modes">Tryby</string>
+    <string name="chan_tools_tab_people">Osoby</string>
+    <string name="chan_tools_refresh">Odśwież</string>
+    <string name="chan_topic_undo">Cofnij zmiany</string>
+    <string name="chan_profile_title">Profil kanału</string>
+    <string name="chan_profile_desc">Obraz i nazwa tego kanału na listach rozmów i w powiadomieniach, w HexDroid i innych klientach obsługujących metadane kanałów.</string>
+    <string name="chan_profile_unsupported">Obrazy i nazwy kanałów wymagają serwera z draft/metadata-2. Ten serwer tego nie oferuje.</string>
+    <string name="chan_profile_avatar">Adres obrazu (https)</string>
+    <string name="chan_profile_avatar_error">Podaj adres zaczynający się od https://</string>
+    <string name="chan_profile_display_name">Nazwa wyświetlana</string>
+    <string name="chan_profile_save">Zapisz profil</string>
+    <string name="chan_profile_saved">Zapisano</string>
+    <string name="chan_profile_waiting">Wysłano. Oczekiwanie na serwer.</string>
+    <string name="chan_profile_no_reply">Serwer tego nie potwierdził. Jeśli odmówił, powód jest na karcie serwera.</string>
+    <string name="chan_profile_clear_hint">Opróżnij pole i zapisz, aby je usunąć.</string>
+    <string name="chan_modes_joining">Dołączanie</string>
+    <string name="chan_modes_messages">Wiadomości</string>
+    <string name="chan_modes_listing">Temat i widoczność</string>
 
     <!-- IRCv3 account registration (draft/account-registration) -->
     <string name="menu_register_account">Zarejestruj konto</string>
@@ -2037,4 +2055,16 @@
     <string name="theme_colour_custom">Własny</string>
     <string name="setting_bubbles">Dymki rozmów</string>
     <string name="setting_bubbles_desc">Powiadomienia o wiadomościach proponują otwarcie rozmowy w pływającym dymku. Wyłącz, aby usunąć przycisk dymku i zamknąć otwarte dymki. Android w ustawieniach powiadomień również decyduje, które rozmowy mogą pojawiać się jako dymki.</string>
+
+    <!-- Topic, paste upload, delete confirmations, passphrase -->
+    <string name="topic_clear">Wyczyść temat</string>
+    <string name="paste_upload_to">Przesyłane do %1$s</string>
+    <string name="paste_upload_to_filehost">Używa usługi przesyłania tej sieci</string>
+    <string name="network_delete_title">Usunąć %1$s?</string>
+    <string name="network_delete_body">Jej ustawienia, zapisane hasła, certyfikat klienta, klucze szyfrowania i ustawienia kanałów zostaną usunięte z tego urządzenia. Zapisane logi czatu zostaną zachowane. Tego nie można cofnąć.</string>
+    <string name="script_remove_title">Usunąć %1$s?</string>
+    <string name="script_remove_body">Skrypt zostanie usunięty z tego urządzenia. Tego nie można cofnąć.</string>
+    <string name="script_remove_body_bundled">„Przywróć domyślne skrypty” go przywróci, ale wprowadzone w nim zmiany przepadną.</string>
+    <string name="passphrase_show">Pokaż hasło dostępu</string>
+    <string name="passphrase_hide">Ukryj hasło dostępu</string>
 </resources>

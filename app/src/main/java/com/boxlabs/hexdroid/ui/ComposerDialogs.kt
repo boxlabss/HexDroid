@@ -42,6 +42,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -98,10 +99,21 @@ fun PasteGuardDialog(req: PasteGuardRequest, onChoice: (PasteChoice) -> Unit) {
                     }
                 } else {
                     if (req.canUpload) {
-                        Button(
-                            onClick = { onChoice(PasteChoice.UPLOAD) },
-                            modifier = Modifier.fillMaxWidth().tvInitialFocus().focusHighlight(RoundedCornerShape(50)),
-                        ) { Text(stringResource(R.string.paste_upload)) }
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Button(
+                                onClick = { onChoice(PasteChoice.UPLOAD) },
+                                modifier = Modifier.fillMaxWidth().tvInitialFocus().focusHighlight(RoundedCornerShape(50)),
+                            ) { Text(stringResource(R.string.paste_upload)) }
+                            Text(
+                                req.uploadHost?.let { stringResource(R.string.paste_upload_to, it) }
+                                    ?: stringResource(R.string.paste_upload_to_filehost),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(top = 2.dp),
+                            )
+                        }
                     }
                     OutlinedButton(
                         onClick = { onChoice(PasteChoice.SEND_LINES) },
@@ -133,7 +145,8 @@ fun PasteGuardDialog(req: PasteGuardRequest, onChoice: (PasteChoice) -> Unit) {
 
 /**
  * Picks the conversation something shared from another app goes to. The open conversation is
- * listed first. Files need the network's upload service, so others are marked.
+ * listed first. Files need the network's upload service, so conversations without one are
+ * shown but can't be picked.
  */
 @Composable
 fun ShareTargetDialog(
@@ -161,6 +174,7 @@ fun ShareTargetDialog(
         share.uris.isNotEmpty() -> pluralStringResource(R.plurals.share_files, share.uris.size, share.uris.size)
         else -> share.text.orEmpty()
     }
+    val avatars = targets.any { conversationAvatarUrl(state, it) != null }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.share_to_title)) },
@@ -181,20 +195,33 @@ fun ShareTargetDialog(
                             val netId = key.substringBefore("::")
                             val name = key.substringAfter("::")
                             val noUpload = share.uris.isNotEmpty() && !filehostUsable(state, netId)
-                            Column(
+                            Row(
                                 Modifier
                                     .fillMaxWidth()
+                                    .alpha(if (noUpload) 0.5f else 1f)
                                     .focusHighlight(RoundedCornerShape(8.dp))
-                                    .clickable { onPick(key) }
-                                    .padding(vertical = 8.dp, horizontal = 4.dp)
+                                    .clickable(enabled = !noUpload) { onPick(key) }
+                                    .padding(vertical = 8.dp, horizontal = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Text(name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(
-                                    if (noUpload) "${netNames[netId] ?: netId} · ${stringResource(R.string.share_no_upload_short)}"
-                                    else netNames[netId] ?: netId,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
+                                if (avatars) {
+                                    ConversationAvatar(
+                                        conversationAvatarUrl(state, key),
+                                        Modifier.padding(end = 10.dp),
+                                        size = 28.dp,
+                                    )
+                                }
+                                Column(Modifier.weight(1f)) {
+                                    Text(name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(
+                                        if (noUpload) "${netNames[netId] ?: netId} · ${stringResource(R.string.share_no_upload_short)}"
+                                        else netNames[netId] ?: netId,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
                             }
                         }
                     }

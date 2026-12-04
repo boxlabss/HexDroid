@@ -40,10 +40,14 @@ internal fun IrcViewModel.holdForPasteGuard(
     val canUpload = pasteUploadAvailable(netId)
     val st = _state.value
     val proxied = st.networks.firstOrNull { it.id == netId }?.proxyType != com.boxlabs.hexdroid.connection.ProxyType.NONE
-    val suggest = !canUpload && !proxied && !PasteService.isUsable(st.settings.pasteServiceUrl)
+    val service = st.settings.pasteServiceUrl
+    val suggest = !canUpload && !proxied && !PasteService.isUsable(service)
+    val uploadHost = if (canUpload && PasteService.isUsable(service)) {
+        runCatching { java.net.URL(service.trim()).host }.getOrNull()?.removePrefix("www.")?.takeIf { it.isNotBlank() }
+    } else null
     _state.update {
         it.copy(pasteGuard = PasteGuardRequest(bufferKey, text, lines, waitMs, batched, canUpload = canUpload,
-            suggestPasteService = suggest, reply = reply))
+            uploadHost = uploadHost, suggestPasteService = suggest, reply = reply))
     }
 }
 

@@ -460,7 +460,6 @@
     <string name="list_title">Kanalliste</string>
 
     <!-- Chat screen — channel tools -->
-    <string name="chat_fetch_modes">Aktuelle Modi abrufen</string>
     <string name="chat_key_password_label">Schlüssel / Passwort</string>
     <string name="chat_max_users_label">Max. Benutzer</string>
     <string name="chat_message_label">Nachricht</string>
@@ -692,7 +691,6 @@
     <string name="settings_custom_font">Eigene Schriftdatei…</string>
     <!-- ChatScreen: channel mode panel -->
     <string name="chat_topic_panel">Thema</string>
-    <string name="chat_modes_panel">Kanalmodi</string>
     <string name="chat_mode_no_external">Keine externen Nachrichten</string>
     <string name="chat_mode_no_external_desc">Nachrichten von Benutzern außerhalb des Kanals blockieren</string>
     <string name="chat_mode_ops_topic">Thema nur für Ops</string>
@@ -874,6 +872,26 @@
     <string name="metadata_homepage">Homepage-URL</string>
     <string name="metadata_pronouns">Pronomen</string>
     <string name="metadata_bio">Bio</string>
+    <!-- Channel tools: tabs, channel profile (draft/metadata-2) and mode groups -->
+    <string name="chan_tools_tab_channel">Kanal</string>
+    <string name="chan_tools_tab_modes">Modi</string>
+    <string name="chan_tools_tab_people">Personen</string>
+    <string name="chan_tools_refresh">Aktualisieren</string>
+    <string name="chan_topic_undo">Änderungen verwerfen</string>
+    <string name="chan_profile_title">Kanalprofil</string>
+    <string name="chan_profile_desc">Bild und Name dieses Kanals in Unterhaltungslisten und Benachrichtigungen, in HexDroid und anderen Clients mit Kanal-Metadaten.</string>
+    <string name="chan_profile_unsupported">Kanalbilder und -namen brauchen einen Server mit draft/metadata-2. Dieser bietet es nicht an.</string>
+    <string name="chan_profile_avatar">Bildadresse (https)</string>
+    <string name="chan_profile_avatar_error">Verwende eine Adresse, die mit https:// beginnt</string>
+    <string name="chan_profile_display_name">Anzeigename</string>
+    <string name="chan_profile_save">Profil speichern</string>
+    <string name="chan_profile_saved">Gespeichert</string>
+    <string name="chan_profile_waiting">Gesendet. Warte auf den Server.</string>
+    <string name="chan_profile_no_reply">Der Server hat das nicht bestätigt. Falls er es abgelehnt hat, steht der Grund im Server-Tab.</string>
+    <string name="chan_profile_clear_hint">Leere ein Feld und speichere, um es zu entfernen.</string>
+    <string name="chan_modes_joining">Beitreten</string>
+    <string name="chan_modes_messages">Nachrichten</string>
+    <string name="chan_modes_listing">Thema und Sichtbarkeit</string>
 
     <!-- IRCv3 account registration (draft/account-registration) -->
     <string name="menu_register_account">Konto registrieren</string>
@@ -2037,4 +2055,16 @@
     <string name="theme_colour_custom">Eigene</string>
     <string name="setting_bubbles">Unterhaltungsblasen</string>
     <string name="setting_bubbles_desc">Nachrichtenbenachrichtigungen bieten an, die Unterhaltung als schwebende Blase zu öffnen. Ausschalten, um die Blasen-Schaltfläche zu entfernen und offene Blasen zu schließen. Welche Unterhaltungen als Blase erscheinen dürfen, legt Android zusätzlich in seinen Benachrichtigungseinstellungen fest.</string>
+
+    <!-- Topic, paste upload, delete confirmations, passphrase -->
+    <string name="topic_clear">Thema löschen</string>
+    <string name="paste_upload_to">Wird auf %1$s hochgeladen</string>
+    <string name="paste_upload_to_filehost">Nutzt den Upload-Dienst dieses Netzwerks</string>
+    <string name="network_delete_title">%1$s löschen?</string>
+    <string name="network_delete_body">Seine Einstellungen, gespeicherten Passwörter, das Client-Zertifikat, die Schlüssel für die Verschlüsselung und die Kanaleinstellungen werden von diesem Gerät entfernt. Gespeicherte Chatprotokolle bleiben erhalten. Das lässt sich nicht rückgängig machen.</string>
+    <string name="script_remove_title">%1$s entfernen?</string>
+    <string name="script_remove_body">Das Skript wird von diesem Gerät gelöscht. Das lässt sich nicht rückgängig machen.</string>
+    <string name="script_remove_body_bundled">„Standardskripte wiederherstellen“ holt es zurück, Änderungen daran gehen aber verloren.</string>
+    <string name="passphrase_show">Passphrase anzeigen</string>
+    <string name="passphrase_hide">Passphrase verbergen</string>
 </resources>

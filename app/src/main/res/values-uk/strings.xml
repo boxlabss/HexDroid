@@ -460,7 +460,6 @@
     <string name="list_title">Список каналів</string>
 
     <!-- Chat screen — channel tools -->
-    <string name="chat_fetch_modes">Отримати поточні режими</string>
     <string name="chat_key_password_label">Ключ / пароль</string>
     <string name="chat_max_users_label">Макс. користувачів</string>
     <string name="chat_message_label">Повідомлення</string>
@@ -692,7 +691,6 @@
     <string name="settings_custom_font">Власний файл шрифту…</string>
     <!-- ChatScreen: channel mode panel -->
     <string name="chat_topic_panel">Тема</string>
-    <string name="chat_modes_panel">Режими каналу</string>
     <string name="chat_mode_no_external">Без зовнішніх повідомлень</string>
     <string name="chat_mode_no_external_desc">Блокувати повідомлення від користувачів, яких немає в каналі</string>
     <string name="chat_mode_ops_topic">Тема лише для операторів</string>
@@ -874,6 +872,26 @@
     <string name="metadata_homepage">URL домашньої сторінки</string>
     <string name="metadata_pronouns">Займенники</string>
     <string name="metadata_bio">Про себе</string>
+    <!-- Channel tools: tabs, channel profile (draft/metadata-2) and mode groups -->
+    <string name="chan_tools_tab_channel">Канал</string>
+    <string name="chan_tools_tab_modes">Режими</string>
+    <string name="chan_tools_tab_people">Люди</string>
+    <string name="chan_tools_refresh">Оновити</string>
+    <string name="chan_topic_undo">Скасувати зміни</string>
+    <string name="chan_profile_title">Профіль каналу</string>
+    <string name="chan_profile_desc">Зображення й назва каналу у списках розмов і сповіщеннях, у HexDroid та інших клієнтах із підтримкою метаданих каналів.</string>
+    <string name="chan_profile_unsupported">Для зображень і назв каналів потрібен сервер із draft/metadata-2. Цей сервер його не підтримує.</string>
+    <string name="chan_profile_avatar">Адреса зображення (https)</string>
+    <string name="chan_profile_avatar_error">Вкажіть адресу, що починається з https://</string>
+    <string name="chan_profile_display_name">Відображуване ім\'я</string>
+    <string name="chan_profile_save">Зберегти профіль</string>
+    <string name="chan_profile_saved">Збережено</string>
+    <string name="chan_profile_waiting">Надіслано. Очікування відповіді сервера.</string>
+    <string name="chan_profile_no_reply">Сервер не підтвердив зміну. Якщо він відмовив, причина у вкладці сервера.</string>
+    <string name="chan_profile_clear_hint">Очистіть поле й збережіть, щоб видалити його.</string>
+    <string name="chan_modes_joining">Вхід</string>
+    <string name="chan_modes_messages">Повідомлення</string>
+    <string name="chan_modes_listing">Тема й видимість</string>
 
     <!-- IRCv3 account registration (draft/account-registration) -->
     <string name="menu_register_account">Зареєструвати акаунт</string>
@@ -2037,4 +2055,16 @@
     <string name="theme_colour_custom">Власний</string>
     <string name="setting_bubbles">Спливаючі чати</string>
     <string name="setting_bubbles_desc">Сповіщення про повідомлення пропонують відкрити розмову у спливаючому чаті. Вимкніть, щоб прибрати кнопку спливаючого чату й закрити відкриті. Android також вирішує у своїх налаштуваннях сповіщень, які розмови можуть відкриватися у спливаючих чатах.</string>
+
+    <!-- Topic, paste upload, delete confirmations, passphrase -->
+    <string name="topic_clear">Очистити тему</string>
+    <string name="paste_upload_to">Завантаження на %1$s</string>
+    <string name="paste_upload_to_filehost">Використовується сервіс завантаження цієї мережі</string>
+    <string name="network_delete_title">Видалити %1$s?</string>
+    <string name="network_delete_body">Її налаштування, збережені паролі, клієнтський сертифікат, ключі шифрування та налаштування каналів буде видалено з цього пристрою. Збережені журнали чату залишаться. Це не можна скасувати.</string>
+    <string name="script_remove_title">Вилучити %1$s?</string>
+    <string name="script_remove_body">Скрипт буде видалено з цього пристрою. Це не можна скасувати.</string>
+    <string name="script_remove_body_bundled">«Відновити стандартні скрипти» поверне його, але зміни в ньому буде втрачено.</string>
+    <string name="passphrase_show">Показати парольну фразу</string>
+    <string name="passphrase_hide">Приховати парольну фразу</string>
 </resources>

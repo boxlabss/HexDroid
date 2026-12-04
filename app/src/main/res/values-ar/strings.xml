@@ -460,7 +460,6 @@
     <string name="list_title">قائمة القنوات</string>
 
     <!-- Chat screen — channel tools -->
-    <string name="chat_fetch_modes">جلب الأوضاع الحالية</string>
     <string name="chat_key_password_label">المفتاح / كلمة المرور</string>
     <string name="chat_max_users_label">الحد الأقصى للمستخدمين</string>
     <string name="chat_message_label">الرسالة</string>
@@ -692,7 +691,6 @@
     <string name="settings_custom_font">ملف خط مخصص…</string>
     <!-- ChatScreen: channel mode panel -->
     <string name="chat_topic_panel">الموضوع</string>
-    <string name="chat_modes_panel">أوضاع القناة</string>
     <string name="chat_mode_no_external">لا رسائل خارجية</string>
     <string name="chat_mode_no_external_desc">حظر الرسائل من المستخدمين غير الموجودين في القناة</string>
     <string name="chat_mode_ops_topic">فقط المشرفون يمكنهم تغيير الموضوع</string>
@@ -874,6 +872,26 @@
     <string name="metadata_homepage">رابط الصفحة الرئيسية</string>
     <string name="metadata_pronouns">ضمائر المخاطبة</string>
     <string name="metadata_bio">نبذة</string>
+    <!-- Channel tools: tabs, channel profile (draft/metadata-2) and mode groups -->
+    <string name="chan_tools_tab_channel">القناة</string>
+    <string name="chan_tools_tab_modes">الأوضاع</string>
+    <string name="chan_tools_tab_people">الأشخاص</string>
+    <string name="chan_tools_refresh">تحديث</string>
+    <string name="chan_topic_undo">التراجع عن التغييرات</string>
+    <string name="chan_profile_title">ملف القناة</string>
+    <string name="chan_profile_desc">الصورة والاسم الظاهران لهذه القناة في قوائم المحادثات والإشعارات، في HexDroid وغيره من العملاء الذين يدعمون بيانات القنوات الوصفية.</string>
+    <string name="chan_profile_unsupported">تحتاج صور القنوات وأسماؤها إلى خادم يدعم draft/metadata-2، وهذا الخادم لا يوفره.</string>
+    <string name="chan_profile_avatar">عنوان الصورة (https)</string>
+    <string name="chan_profile_avatar_error">استخدم عنوانًا يبدأ بـ https://</string>
+    <string name="chan_profile_display_name">الاسم المعروض</string>
+    <string name="chan_profile_save">حفظ الملف</string>
+    <string name="chan_profile_saved">تم الحفظ</string>
+    <string name="chan_profile_waiting">تم الإرسال. بانتظار الخادم.</string>
+    <string name="chan_profile_no_reply">لم يؤكد الخادم ذلك. إن رفضه فالسبب في تبويب الخادم.</string>
+    <string name="chan_profile_clear_hint">أفرغ الحقل واحفظ لإزالته.</string>
+    <string name="chan_modes_joining">الانضمام</string>
+    <string name="chan_modes_messages">الرسائل</string>
+    <string name="chan_modes_listing">الموضوع والظهور</string>
 
     <!-- IRCv3 account registration (draft/account-registration) -->
     <string name="menu_register_account">تسجيل حساب</string>
@@ -2037,4 +2055,16 @@
     <string name="theme_colour_custom">مخصص</string>
     <string name="setting_bubbles">فقاعات المحادثات</string>
     <string name="setting_bubbles_desc">تعرض إشعارات الرسائل فتح المحادثة في فقاعة عائمة. أوقف الخيار لإزالة زر الفقاعة وإغلاق الفقاعات المفتوحة. يحدد Android أيضًا في إعدادات الإشعارات المحادثات التي يمكن عرضها كفقاعات.</string>
+
+    <!-- Topic, paste upload, delete confirmations, passphrase -->
+    <string name="topic_clear">مسح الموضوع</string>
+    <string name="paste_upload_to">يُرفع إلى %1$s</string>
+    <string name="paste_upload_to_filehost">يستخدم خدمة الرفع في هذه الشبكة</string>
+    <string name="network_delete_title">حذف %1$s؟</string>
+    <string name="network_delete_body">تُزال إعداداتها وكلمات المرور المحفوظة وشهادة العميل ومفاتيح التشفير وإعدادات القنوات من هذا الجهاز. تبقى سجلات الدردشة المحفوظة. لا يمكن التراجع عن ذلك.</string>
+    <string name="script_remove_title">إزالة %1$s؟</string>
+    <string name="script_remove_body">يُحذف السكربت من هذا الجهاز. لا يمكن التراجع عن ذلك.</string>
+    <string name="script_remove_body_bundled">يعيده خيار «استعادة السكربتات الافتراضية»، لكن تضيع أي تغييرات أُجريت عليه.</string>
+    <string name="passphrase_show">إظهار عبارة المرور</string>
+    <string name="passphrase_hide">إخفاء عبارة المرور</string>
 </resources>

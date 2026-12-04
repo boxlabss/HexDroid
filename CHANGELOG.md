@@ -1,6 +1,28 @@
 # Changelog
 All notable changes to HexDroid are documented here.
 
+### Added
+- Channel avatars, and the avatars of people you have private chats with, show beside their names in the conversation list and the channel bar.
+- Channel settings can mute a conversation for an hour.
+- An emoji button in the custom reaction dialog.
+- The long paste prompt says where an upload goes: the paste site's name, or the network's upload service.
+- Show and hide buttons on backup passphrases, and the keyboard's Next and Done keys move between them and export.
+- The notify list takes several nicks at once, separated by spaces or commas, lists people who are online first, and shows avatars.
+- The topic editor shows how long the topic can be on servers that say, and can clear the topic.
+- Channel tools can set a channel's avatar and display name on servers with draft/metadata-2
+
+### Changed
+- Channel tools are split into Channel, Modes and People tabs. Modes are grouped by what they govern, the key and user limit fields no longer squeeze their buttons, and Kick+ban is marked as the strongest action. Opening them from a nick's Kick/Ban action goes straight to People with the nick filled in.
+- Deleting a network asks first, since it also removes its saved passwords, client certificate and encryption keys. Removing a script asks first too.
+- When sharing files, conversations on networks without an upload service are greyed out instead of failing after you pick one.
+- The share picker shows conversation avatars.
+
+### Fixed
+- A line break in a topic edited from the topic bar sent the rest of it to the channel as a message.
+- Setting an empty topic from channel tools only showed the current topic. It now clears it, and a line break in it no longer splits it.
+- `/msg`, `/notice`, `/topic`, `/away`, `/part`, `/raw` and other commands that take text squeezed runs of spaces into one. Spacing is now kept as typed.
+- Typing a space in the notify list's nick field ran the nicks together.
+- Enter in the search dialog now searches, and the search field is ready to type in.
 - Upload as a paste goes to the paste service (pastebin.cloud by default) instead of the network's file host, which asked for a login on servers where you were not authenticated. Clearing the paste service setting uses the file host again.
 
 ## [1.7.9] 2026-11-23

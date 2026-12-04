@@ -98,11 +98,11 @@ fun MentionsScreen(
             confirmButton = {
                 TextButton(
                     onClick = { confirmClear = false; onClearAll() },
-                    modifier = Modifier.tvInitialFocus().focusHighlight(RoundedCornerShape(50)),
-                ) { Text(stringResource(R.string.clear)) }
+                    modifier = Modifier.focusHighlight(RoundedCornerShape(50)),
+                ) { Text(stringResource(R.string.clear), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmClear = false }, modifier = Modifier.focusHighlight(RoundedCornerShape(50))) {
+                TextButton(onClick = { confirmClear = false }, modifier = Modifier.tvInitialFocus().focusHighlight(RoundedCornerShape(50))) {
                     Text(stringResource(R.string.cancel))
                 }
             },

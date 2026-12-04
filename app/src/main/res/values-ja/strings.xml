@@ -460,7 +460,6 @@
     <string name="list_title">チャンネルリスト</string>
 
     <!-- Chat screen — channel tools -->
-    <string name="chat_fetch_modes">現在のモードを取得</string>
     <string name="chat_key_password_label">キー / パスワード</string>
     <string name="chat_max_users_label">最大ユーザー数</string>
     <string name="chat_message_label">メッセージ</string>
@@ -692,7 +691,6 @@
     <string name="settings_custom_font">カスタムフォントファイル…</string>
     <!-- ChatScreen: channel mode panel -->
     <string name="chat_topic_panel">トピック</string>
-    <string name="chat_modes_panel">チャンネルモード</string>
     <string name="chat_mode_no_external">外部メッセージなし</string>
     <string name="chat_mode_no_external_desc">チャンネルにいないユーザーからのメッセージをブロック</string>
     <string name="chat_mode_ops_topic">オペレーターのみトピック変更可</string>
@@ -874,6 +872,26 @@
     <string name="metadata_homepage">ホームページのURL</string>
     <string name="metadata_pronouns">代名詞</string>
     <string name="metadata_bio">自己紹介</string>
+    <!-- Channel tools: tabs, channel profile (draft/metadata-2) and mode groups -->
+    <string name="chan_tools_tab_channel">チャンネル</string>
+    <string name="chan_tools_tab_modes">モード</string>
+    <string name="chan_tools_tab_people">メンバー</string>
+    <string name="chan_tools_refresh">更新</string>
+    <string name="chan_topic_undo">変更を元に戻す</string>
+    <string name="chan_profile_title">チャンネルプロフィール</string>
+    <string name="chan_profile_desc">会話リストや通知で表示されるこのチャンネルの画像と名前です。HexDroid と、チャンネルメタデータに対応したほかのクライアントで表示されます。</string>
+    <string name="chan_profile_unsupported">チャンネルの画像と名前には draft/metadata-2 に対応したサーバーが必要です。このサーバーは対応していません。</string>
+    <string name="chan_profile_avatar">画像のアドレス (https)</string>
+    <string name="chan_profile_avatar_error">https:// で始まるアドレスを入力してください</string>
+    <string name="chan_profile_display_name">表示名</string>
+    <string name="chan_profile_save">プロフィールを保存</string>
+    <string name="chan_profile_saved">保存しました</string>
+    <string name="chan_profile_waiting">送信しました。サーバーの応答を待っています。</string>
+    <string name="chan_profile_no_reply">サーバーから確認がありません。拒否された場合は、サーバータブに理由が表示されます。</string>
+    <string name="chan_profile_clear_hint">項目を空にして保存すると削除されます。</string>
+    <string name="chan_modes_joining">参加</string>
+    <string name="chan_modes_messages">メッセージ</string>
+    <string name="chan_modes_listing">トピックと一覧表示</string>
 
     <!-- IRCv3 account registration (draft/account-registration) -->
     <string name="menu_register_account">アカウントを登録</string>
@@ -2037,4 +2055,16 @@
     <string name="theme_colour_custom">カスタム</string>
     <string name="setting_bubbles">会話のバブル</string>
     <string name="setting_bubbles_desc">メッセージ通知で、会話をフローティングバブルで開けるようにします。オフにするとバブルボタンが消え、開いているバブルも閉じます。どの会話をバブル表示できるかは、Android の通知設定でも決まります。</string>
+
+    <!-- Topic, paste upload, delete confirmations, passphrase -->
+    <string name="topic_clear">トピックを消去</string>
+    <string name="paste_upload_to">%1$s にアップロード</string>
+    <string name="paste_upload_to_filehost">このネットワークのアップロードサービスを使用</string>
+    <string name="network_delete_title">%1$s を削除しますか?</string>
+    <string name="network_delete_body">このネットワークの設定、保存したパスワード、クライアント証明書、暗号化キー、チャンネル設定がこの端末から削除されます。保存済みのチャットログは残ります。元に戻すことはできません。</string>
+    <string name="script_remove_title">%1$s を削除しますか?</string>
+    <string name="script_remove_body">スクリプトはこの端末から削除されます。元に戻すことはできません。</string>
+    <string name="script_remove_body_bundled">「既定のスクリプトを復元」で戻せますが、加えた変更は失われます。</string>
+    <string name="passphrase_show">パスフレーズを表示</string>
+    <string name="passphrase_hide">パスフレーズを隠す</string>
 </resources>

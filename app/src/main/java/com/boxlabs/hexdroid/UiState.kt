@@ -541,6 +541,8 @@ data class PasteGuardRequest(
     val batched: Boolean,
     /** An upload service is available for this network. */
     val canUpload: Boolean,
+    /** Host of the paste service an upload goes to, or null when it goes to the network's file host. */
+    val uploadHost: String? = null,
     /** Setting a paste service would make uploading possible: none is set and the network is not proxied. */
     val suggestPasteService: Boolean = false,
     /** An upload is running. */

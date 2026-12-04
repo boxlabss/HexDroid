@@ -50,7 +50,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -81,6 +80,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -153,7 +153,6 @@ import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SecondaryScrollableTabRow
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -218,6 +217,7 @@ import androidx.compose.ui.platform.toClipEntry
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextRange
@@ -246,6 +246,7 @@ import com.boxlabs.hexdroid.addToNotifyList
 import com.boxlabs.hexdroid.bufferKeyFor
 import com.boxlabs.hexdroid.openMentions
 import com.boxlabs.hexdroid.removeFromNotifyList
+import com.boxlabs.hexdroid.serverLengthLimit
 import com.boxlabs.hexdroid.FontChoice
 import com.boxlabs.hexdroid.R
 import com.boxlabs.hexdroid.UiMessage
@@ -429,6 +430,8 @@ fun ChatScreen(
         lagLabel: String? = null,
         lagProgress: Float? = null,
         networkIconUrl: String? = null,
+        avatarUrl: String? = null,
+        reserveAvatar: Boolean = false,
     ) {
         val unread = meta?.unread ?: 0
         val hi = meta?.highlights ?: 0
@@ -476,7 +479,9 @@ fun ChatScreen(
                         )
                     }
                 }
-                if (watched) {
+                if (avatarUrl != null || reserveAvatar) {
+                    ConversationAvatar(avatarUrl, Modifier.padding(end = 6.dp), watched = watched, presence = presence)
+                } else if (watched) {
                     PresenceDot(presence, Modifier.padding(end = 6.dp), describe = true)
                 }
                 Text(
@@ -756,6 +761,9 @@ fun ChatScreen(
             com.boxlabs.hexdroid.connection.ProxyType.NONE
         return if (unproxied) url else null
     }
+
+    fun conversationAvatarOf(key: String): String? = conversationAvatarUrl(state, key)
+
     val currentModeString = if (isChannel) state.buffers[selected]?.modeString else null
 
     val bgLum = MaterialTheme.colorScheme.background.luminance()
@@ -833,11 +841,9 @@ fun ChatScreen(
     var showIrcOpTools by remember { mutableStateOf(false) }
     var showChanListSheet by remember { mutableStateOf(false) }
     var chanListTab by remember { mutableIntStateOf(0) } // 0=bans,1=quiets,2=excepts,3=invex
-    var opsNick by remember { mutableStateOf("") }
-    var opsReason by remember { mutableStateOf("") }
-    // Ban mask keyword passed to /ban and /kb: h host (default), n nick, a account, d domain.
-    var opsBanType by remember { mutableStateOf("h") }
-    var opsTopic by remember(selected, topic) { mutableStateOf(topic ?: "") }
+    // Where the channel tools open, and the nick to fill in when opened from a nick's actions.
+    var chanOpsTab by remember { mutableStateOf(ChannelToolsTab.CHANNEL) }
+    var chanOpsNick by remember { mutableStateOf("") }
     var showTopicQuickEdit by remember { mutableStateOf(false) }
     /**
      * Whether the EncryptionDialog is currently open. Owned at this scope so the
@@ -1020,6 +1026,9 @@ fun ChatScreen(
 			out
 		}
 
+		// Networks where some conversation has an avatar. Their rows all keep its space so names line up.
+		val netsWithAvatars = buffersByNet.filterValues { g -> g.others.any { conversationAvatarOf(it) != null } }.keys
+
 		val lagInfoByNet = remember(state.networks, state.connections) {
 			state.networks.associate { net ->
 				val con = state.connections[net.id]
@@ -1150,6 +1159,15 @@ fun ChatScreen(
 				var query by remember { mutableStateOf("") }
 				// Default to global search
 				var globalSearch by remember { mutableStateOf(true) }
+				val searchFocus = remember { FocusRequester() }
+				LaunchedEffect(Unit) { runCatching { searchFocus.requestFocus() } }
+				fun runSearch() {
+					if (query.isBlank()) return
+					onSearchFromToolbar(query, globalSearch)
+					showSearchDialog = false
+					// Close the drawer so the result shows in the chat view.
+					scope.launch { if (!isWide) drawerState.close() }
+				}
 				androidx.compose.material3.AlertDialog(
 					onDismissRequest = { showSearchDialog = false },
 					title = { Text(stringResource(R.string.buffer_toolbar_search_dialog_title)) },
@@ -1160,12 +1178,20 @@ fun ChatScreen(
 								onValueChange = { query = it },
 								placeholder = { Text(stringResource(R.string.buffer_toolbar_search_placeholder)) },
 								singleLine = true,
-								modifier = Modifier.fillMaxWidth()
+								keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+								keyboardActions = KeyboardActions(onSearch = { runSearch() }),
+								modifier = Modifier.fillMaxWidth().focusRequester(searchFocus)
 							)
-							Row(verticalAlignment = Alignment.CenterVertically) {
+							Row(
+								Modifier
+									.fillMaxWidth()
+									.toggleable(value = globalSearch, role = Role.Checkbox, onValueChange = { globalSearch = it })
+									.focusHighlight(RoundedCornerShape(8.dp)),
+								verticalAlignment = Alignment.CenterVertically
+							) {
 								androidx.compose.material3.Checkbox(
 									checked = globalSearch,
-									onCheckedChange = { globalSearch = it }
+									onCheckedChange = null
 								)
 								Text(
 									stringResource(R.string.buffer_toolbar_search_global),
@@ -1177,15 +1203,8 @@ fun ChatScreen(
 					confirmButton = {
 						TextButton(
 							enabled = query.isNotBlank(),
-							onClick = {
-								onSearchFromToolbar(query, globalSearch)
-								showSearchDialog = false
-								// Close the drawer so the search-result navigation lands the
-								// user directly on the matched message in the chat view rather
-								// than leaving the sidebar open obscuring it. Mirrors what
-								// happens when the user picks a buffer from the sidebar.
-								scope.launch { if (!isWide) drawerState.close() }
-							}, modifier = Modifier.tvInitialFocus().focusHighlight(RoundedCornerShape(50))
+							onClick = { runSearch() },
+							modifier = Modifier.focusHighlight(RoundedCornerShape(50))
 						) { Text(stringResource(R.string.buffer_toolbar_search_action)) }
 					},
 					dismissButton = {
@@ -1354,6 +1373,8 @@ fun ChatScreen(
 								key = k, label = nm, selected = selected,
 								meta = state.buffers[k], indent = 14.dp,
 								closable = true, onClose = { onSend("/closekey $k") },
+								avatarUrl = conversationAvatarOf(k),
+								reserveAvatar = activeNet in netsWithAvatars,
 							)
 						}
 					}
@@ -1491,6 +1512,8 @@ fun ChatScreen(
 											lagProgress = lag?.second,
 											networkIconUrl = if (item.isNetworkHeader && item.netId != null)
 												networkIconOf(item.netId) else null,
+											avatarUrl = if (item.isNetworkHeader) null else conversationAvatarOf(item.key),
+											reserveAvatar = !item.isNetworkHeader && netId in netsWithAvatars,
 										)
 									}
 									if (isRoot) {
@@ -3233,6 +3256,8 @@ fun ChatScreen(
                                                     )
                                                 }
                                             }
+                                        } else {
+                                            conversationAvatarOf(key)?.let { ConversationAvatar(it, size = 16.dp, keepSpace = false) }
                                         }
                                         Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         if (unread > 0) {
@@ -3693,7 +3718,11 @@ fun ChatScreen(
                             .clickable(
                                 interactionSource = opsInteraction,
                                 indication = ripple(bounded = false),
-                                onClick = { showChanOps = true }
+                                onClick = {
+                                    chanOpsTab = ChannelToolsTab.CHANNEL
+                                    chanOpsNick = ""
+                                    showChanOps = true
+                                }
                             )
                             .padding(6.dp),
                         contentAlignment = Alignment.Center
@@ -4064,285 +4093,40 @@ fun ChatScreen(
     }
 
     if (showChanOps && isChannel) {
-        // Refresh the channel's modes on open so the toggles reflect the live server state.
-        LaunchedEffect(showChanOps, selBufName) {
-            if (selBufName.isNotBlank() && selBufName != "*server*") onRefreshChannelModes()
-        }
-        // contentWindowInsets = WindowInsets(0) so we control insets ourselves.
-        // imePadding() goes on the OUTER container, not inside the scroll
-        ModalBottomSheet(
-            onDismissRequest = { showChanOps = false },
-            contentWindowInsets = { WindowInsets(0) },
-        ) {
-            val scrollState = rememberScrollState()
-            // Sticky header (title + meta) — never scrolls away
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-                    .padding(top = 4.dp, bottom = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                Text(stringResource(R.string.chat_channel_tools), style = MaterialTheme.typography.titleMedium)
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        "$selNetName • $selBufName",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    if (currentModeString != null) {
-                        Text(
-                            currentModeString,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontFamily = FontFamily.Monospace,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    } else {
-                        TextButton(
-                            onClick = { onSend("/mode $selBufName") },
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp), modifier = Modifier.focusHighlight(RoundedCornerShape(50)),
-                        ) { Text(stringResource(R.string.chat_fetch_modes), style = MaterialTheme.typography.labelSmall) }
-                    }
-                }
-            }
-            HorizontalDivider()
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .fillMaxHeight(0.88f)
-                    .navigationBarsPadding()
-                    .imePadding()
-                    .verticalScroll(scrollState)
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-
-                // Topic
-                if (canTopic) {
-                    Text(stringResource(R.string.chat_topic_panel), fontWeight = FontWeight.Bold)
-                    OutlinedTextField(
-                        value = opsTopic,
-                        onValueChange = { opsTopic = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        maxLines = 4,
-                        label = { Text(stringResource(R.string.chat_new_topic)) }
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = {
-                            val t = opsTopic.trim()
-                            onSend(if (t.isBlank()) "/topic $selBufName" else "/topic $selBufName $t")
-                            showChanOps = false
-                        }, modifier = Modifier.focusHighlight(RoundedCornerShape(50))) { Text(stringResource(R.string.set)) }
-                        OutlinedButton(onClick = { opsTopic = topic ?: "" }, modifier = Modifier.focusHighlight(RoundedCornerShape(50))) { Text(stringResource(R.string.reset)) }
-                    }
-                    HorizontalDivider()
-                }
-
-                // Channel mode toggles
-                if (canMode) {
-                    Text(stringResource(R.string.chat_modes_panel), fontWeight = FontWeight.Bold)
-
-                    // Optimistic local copy of the active simple modes.
-                    var activeModes by remember(currentModeString) {
-                        mutableStateOf(currentModeString?.removePrefix("+") ?: "")
-                    }
-
-                    @Composable
-                    fun ModeToggle(flag: Char, label: String, description: String) {
-                        val active = flag in activeModes
-                        fun toggle() {
-                            val enable = !active
-                            // Optimistic update for instant switch movement.
-                            activeModes = if (enable) {
-                                if (flag in activeModes) activeModes else activeModes + flag
-                            } else {
-                                activeModes.filter { it != flag }
-                            }
-                            onSend("/mode $selBufName ${if (enable) "+" else "-"}$flag")
-                        }
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .focusHighlight(RoundedCornerShape(8.dp))
-                                .clickable { toggle() }
-                                .padding(vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Switch(checked = active, onCheckedChange = { toggle() })
-                            Column(Modifier.weight(1f)) {
-                                Text(label, style = MaterialTheme.typography.bodyMedium)
-                                Text(
-                                    description,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            Text(
-                                "+$flag",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontFamily = FontFamily.Monospace,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-
-                    ModeToggle('n', stringResource(R.string.chat_mode_no_external), stringResource(R.string.chat_mode_no_external_desc))
-                    ModeToggle('t', stringResource(R.string.chat_mode_ops_topic), stringResource(R.string.chat_mode_ops_topic_desc))
-                    ModeToggle('m', stringResource(R.string.chat_mode_moderated), stringResource(R.string.chat_mode_moderated_desc))
-                    ModeToggle('i', stringResource(R.string.chat_mode_invite_only), stringResource(R.string.chat_mode_invite_only_desc))
-                    ModeToggle('s', stringResource(R.string.chat_mode_secret), stringResource(R.string.chat_mode_secret_desc))
-                    ModeToggle('p', stringResource(R.string.chat_mode_private), stringResource(R.string.chat_mode_private_desc))
-                    ModeToggle('r', stringResource(R.string.chat_mode_registered), stringResource(R.string.chat_mode_registered_desc))
-                    ModeToggle('c', stringResource(R.string.chat_mode_no_colour), stringResource(R.string.chat_mode_no_colour_desc))
-                    ModeToggle('C', stringResource(R.string.chat_mode_no_ctcp), stringResource(R.string.chat_mode_no_ctcp_desc))
-
-                    // Key (password)
-                    Spacer(Modifier.height(4.dp))
-                    Text(stringResource(R.string.chat_mode_key_label), fontWeight = FontWeight.SemiBold,
-                        style = MaterialTheme.typography.bodyMedium)
-                    var keyInput by remember { mutableStateOf("") }
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        OutlinedTextField(
-                            value = keyInput,
-                            onValueChange = { keyInput = it },
-                            modifier = Modifier.weight(1f),
-                            singleLine = true,
-                            label = { Text(stringResource(R.string.chat_key_password_label)) }
-                        )
-                        Button(onClick = {
-                            val k = keyInput.trim()
-                            if (k.isNotBlank()) onSend("/mode $selBufName +k $k")
-                        }, enabled = keyInput.isNotBlank(), modifier = Modifier.focusHighlight(RoundedCornerShape(50))) { Text(stringResource(R.string.set)) }
-                        OutlinedButton(onClick = { onSend("/mode $selBufName -k *") }, modifier = Modifier.focusHighlight(RoundedCornerShape(50))) { Text(stringResource(R.string.ignore_remove)) }
-                    }
-
-                    // Limit
-                    Spacer(Modifier.height(4.dp))
-                    Text(stringResource(R.string.chat_mode_limit_label), fontWeight = FontWeight.SemiBold,
-                        style = MaterialTheme.typography.bodyMedium)
-                    var limitInput by remember { mutableStateOf("") }
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        OutlinedTextField(
-                            value = limitInput,
-                            onValueChange = { if (it.all { c -> c.isDigit() }) limitInput = it },
-                            modifier = Modifier.weight(1f),
-                            singleLine = true,
-                            label = { Text(stringResource(R.string.chat_max_users_label)) }
-                        )
-                        Button(onClick = {
-                            val l = limitInput.trim()
-                            if (l.isNotBlank()) onSend("/mode $selBufName +l $l")
-                        }, enabled = limitInput.isNotBlank(), modifier = Modifier.focusHighlight(RoundedCornerShape(50))) { Text(stringResource(R.string.set)) }
-                        OutlinedButton(onClick = { onSend("/mode $selBufName -l"); limitInput = "" }, modifier = Modifier.focusHighlight(RoundedCornerShape(50))) { Text(stringResource(R.string.ignore_remove)) }
-                    }
-
-                    HorizontalDivider()
-                }
-
-                // Kick / Ban
-                if (canKick || canBan) {
-                    Text(stringResource(R.string.chat_mode_kick_ban), fontWeight = FontWeight.Bold)
-                    OutlinedTextField(
-                        value = opsNick,
-                        onValueChange = { opsNick = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                        label = { Text(stringResource(R.string.chat_nick)) }
-                    )
-                    OutlinedTextField(
-                        value = opsReason,
-                        onValueChange = { opsReason = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                        label = { Text(stringResource(R.string.chat_reason)) }
-                    )
-                    if (canBan) {
-                        Text(
-                            stringResource(R.string.chat_ban_by),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf(
-                                "h" to R.string.chat_ban_type_host,
-                                "n" to R.string.chat_ban_type_nick,
-                                "a" to R.string.chat_ban_type_account,
-                                "d" to R.string.chat_ban_type_domain,
-                            ).forEach { (kw, label) ->
-                                FilterChip(
-                                    selected = opsBanType == kw,
-                                    onClick = { opsBanType = kw },
-                                    label = { Text(stringResource(label)) },
-                                    modifier = Modifier.focusHighlight(RoundedCornerShape(8.dp)),
-                                )
-                            }
-                        }
-                    }
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        if (canKick) {
-                            Button(
-                                onClick = {
-                                    val n = opsNick.trim()
-                                    if (n.isNotBlank()) {
-                                        val r = opsReason.trim()
-                                        onSend(if (r.isBlank()) "/kick $selBufName $n" else "/kick $selBufName $n $r")
-                                        showChanOps = false
-                                    }
-                                }, modifier = Modifier.focusHighlight(RoundedCornerShape(50))
-                            ) { Text(stringResource(R.string.chat_kick)) }
-                        }
-                        if (canBan) {
-                            OutlinedButton(
-                                onClick = {
-                                    val n = opsNick.trim()
-                                    if (n.isNotBlank()) {
-                                        onSend("/ban $selBufName $n $opsBanType")
-                                        showChanOps = false
-                                    }
-                                }, modifier = Modifier.focusHighlight(RoundedCornerShape(50))
-                            ) { Text(stringResource(R.string.chat_ban)) }
-                            OutlinedButton(
-                                onClick = {
-                                    val n = opsNick.trim()
-                                    if (n.isNotBlank()) {
-                                        val r = opsReason.trim()
-                                        onSend(if (r.isBlank()) "/kb $selBufName $n $opsBanType" else "/kb $selBufName $n $opsBanType $r")
-                                        showChanOps = false
-                                    }
-                                }, modifier = Modifier.focusHighlight(RoundedCornerShape(50))
-                            ) { Text(stringResource(R.string.chat_kick_ban_btn)) }
-                        }
-                    }
-                    if (canBan) {
-                        Spacer(Modifier.height(8.dp))
-                        OutlinedButton(
-                            onClick = {
-                                showChanOps = false
-                                chanListTab = 0
-                                showChanListSheet = true
-                            }, modifier = Modifier.focusHighlight(RoundedCornerShape(50))
-                        ) { Text(stringResource(R.string.chat_channel_lists)) }
-                    }
-                }
-                Spacer(Modifier.height(8.dp))
-            }
-        }
+        val chanKey = selBufName.lowercase()
+        val metadataOk = viewModel?.serverSupportsMetadata(selNetId) == true
+        ChannelToolsSheet(
+            info = ChannelToolsInfo(
+                netName = selNetName,
+                channel = selBufName,
+                topic = topic,
+                topicLimit = remember(selNetId) { viewModel?.serverLengthLimit(selNetId, "TOPICLEN") ?: 0 },
+                modeLetters = currentModeString,
+                modeDisplay = state.buffers[selected]?.modeDisplay,
+                canTopic = canTopic,
+                canMode = canMode,
+                canKick = canKick,
+                canBan = canBan,
+                metadataSupported = metadataOk,
+                avatarUrl = selConn?.avatarUrls?.get(chanKey),
+                showImages = state.settings.imagePreviewsEnabled && selNetUnproxied,
+                displayName = selConn?.displayNames?.get(chanKey),
+            ),
+            startTab = chanOpsTab,
+            initialNick = chanOpsNick,
+            onSend = onSend,
+            onRefresh = {
+                onRefreshChannelModes()
+                if (metadataOk) viewModel.requestChannelMetadata(selNetId, selBufName)
+            },
+            onSetMetadata = { key, value -> viewModel?.setChannelMetadata(selNetId, selBufName, key, value) },
+            onOpenLists = {
+                showChanOps = false
+                chanListTab = 0
+                showChanListSheet = true
+            },
+            onDismiss = { showChanOps = false },
+        )
     }
 
     // IRCop tools
@@ -5052,8 +4836,19 @@ fun ChatScreen(
     // Typed reaction: draft/react carries arbitrary text, not just emoji.
     customReactionFor?.let { reactMsgId ->
         var reactionText by remember(reactMsgId) { mutableStateOf("") }
+        var pickingEmoji by remember(reactMsgId) { mutableStateOf(false) }
         val focusRequester = remember { FocusRequester() }
         LaunchedEffect(reactMsgId) { runCatching { focusRequester.requestFocus() } }
+
+        if (pickingEmoji) {
+            EmojiPickerSheet(
+                onPick = { emoji ->
+                    reactionText = emoji
+                    pickingEmoji = false
+                },
+                onDismiss = { pickingEmoji = false },
+            )
+        }
 
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { customReactionFor = null },
@@ -5066,6 +4861,14 @@ fun ChatScreen(
                         reactionText = it.replace("\n", "").take(32)
                     },
                     label = { Text(stringResource(R.string.chat_react_custom_hint)) },
+                    trailingIcon = {
+                        IconButton(
+                            onClick = { pickingEmoji = true },
+                            modifier = Modifier.focusHighlight(CircleShape),
+                        ) {
+                            Icon(Icons.Default.EmojiEmotions, contentDescription = stringResource(R.string.chat_cd_emoji))
+                        }
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
                         .focusRequester(focusRequester),
@@ -5085,10 +4888,11 @@ fun ChatScreen(
                         onSendReaction(reactMsgId, reactionText.trim(), false)
                         customReactionFor = null
                     },
+                    modifier = Modifier.focusHighlight(RoundedCornerShape(50)),
                 ) { Text(stringResource(R.string.chat_react_send)) }
             },
             dismissButton = {
-                TextButton(onClick = { customReactionFor = null }) {
+                TextButton(onClick = { customReactionFor = null }, modifier = Modifier.focusHighlight(RoundedCornerShape(50))) {
                     Text(stringResource(R.string.cancel))
                 }
             },
@@ -5097,26 +4901,39 @@ fun ChatScreen(
 
     // Topic quick-edit dialog appears when an op long-presses the topic bar.
     if (showTopicQuickEdit && canTopic) {
-        var editTopicText by remember(topic) { mutableStateOf(topic ?: "") }
+        val originalTopic = remember { topic.orEmpty() }
+        var editTopicText by remember { mutableStateOf(originalTopic) }
+        val topicLimit = remember(selNetId) { viewModel?.serverLengthLimit(selNetId, "TOPICLEN") ?: 0 }
+        val newTopic = editTopicText.trim()
+        val clearing = newTopic.isEmpty() && originalTopic.isNotBlank()
+        val topicFocus = remember { FocusRequester() }
+        LaunchedEffect(Unit) { runCatching { topicFocus.requestFocus() } }
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { showTopicQuickEdit = false },
             title = { Text(stringResource(R.string.topic_edit_title)) },
             text = {
                 OutlinedTextField(
                     value = editTopicText,
-                    onValueChange = { editTopicText = it },
+                    // Topics are one line.
+                    onValueChange = { editTopicText = it.replace("\r\n", " ").replace('\n', ' ').replace('\r', ' ') },
                     label = { Text(stringResource(R.string.topic_edit_label)) },
-                    modifier = Modifier.fillMaxWidth(),
+                    supportingText = if (topicLimit > 0) ({ Text("${newTopic.length} / $topicLimit") }) else null,
+                    isError = topicLimit in 1 until newTopic.length,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    modifier = Modifier.fillMaxWidth().focusRequester(topicFocus),
                     singleLine = false,
                     maxLines = 4,
                 )
             },
             confirmButton = {
-                TextButton(onClick = {
-                    val t = editTopicText.trim()
-                    onSend("/topic $selBufName $t")
-                    showTopicQuickEdit = false
-                }, modifier = Modifier.tvInitialFocus().focusHighlight(RoundedCornerShape(50))) { Text(stringResource(R.string.topic_set)) }
+                TextButton(
+                    enabled = newTopic != originalTopic.trim(),
+                    onClick = {
+                        if (clearing) onSend("/raw TOPIC $selBufName :") else onSend("/topic $selBufName $newTopic")
+                        showTopicQuickEdit = false
+                    },
+                    modifier = Modifier.focusHighlight(RoundedCornerShape(50)),
+                ) { Text(stringResource(if (clearing) R.string.topic_clear else R.string.topic_set)) }
             },
             dismissButton = {
                 TextButton(onClick = { showTopicQuickEdit = false }, modifier = Modifier.focusHighlight(RoundedCornerShape(50))) { Text(stringResource(R.string.cancel)) }
@@ -5376,6 +5193,7 @@ fun ChatScreen(
                 onSelectBuffer(viewModel.bufferKeyFor(selNetId, nick))
             },
             onDismiss = { showNotifyList = false },
+            avatarFor = { nick -> conversationAvatarUrl(state, "$selNetId::$nick") },
         )
     }
 
@@ -5763,8 +5581,8 @@ fun ChatScreen(
                         subtitle = stringResource(R.string.nick_kick_ban_desc, selectedNick),
                         tint = MaterialTheme.colorScheme.error,
                         onClick = {
-                            opsNick = selectedNick
-                            opsReason = ""
+                            chanOpsNick = selectedNick
+                            chanOpsTab = ChannelToolsTab.PEOPLE
                             showNickActions = false
                             showChanOps = true
                         }

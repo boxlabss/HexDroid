@@ -462,7 +462,6 @@
     <string name="list_title">Channel list</string>
 
     <!-- Chat screen — channel tools -->
-    <string name="chat_fetch_modes">Fetch current modes</string>
     <string name="chat_key_password_label">Key / password</string>
     <string name="chat_max_users_label">Max users</string>
     <string name="chat_message_label">Message</string>
@@ -694,7 +693,6 @@
     <string name="settings_custom_font">Custom font file…</string>
     <!-- ChatScreen: channel mode panel -->
     <string name="chat_topic_panel">Topic</string>
-    <string name="chat_modes_panel">Channel modes</string>
     <string name="chat_mode_no_external">No external messages</string>
     <string name="chat_mode_no_external_desc">Block messages from users not in the channel</string>
     <string name="chat_mode_ops_topic">Ops-only topic</string>
@@ -875,6 +873,26 @@
     <string name="metadata_homepage">Homepage URL</string>
     <string name="metadata_pronouns">Pronouns</string>
     <string name="metadata_bio">Bio</string>
+    <!-- Channel tools: tabs, channel profile (draft/metadata-2) and mode groups -->
+    <string name="chan_tools_tab_channel">Channel</string>
+    <string name="chan_tools_tab_modes">Modes</string>
+    <string name="chan_tools_tab_people">People</string>
+    <string name="chan_tools_refresh">Refresh</string>
+    <string name="chan_topic_undo">Undo changes</string>
+    <string name="chan_profile_title">Channel profile</string>
+    <string name="chan_profile_desc">The picture and name shown for this channel in conversation lists and notifications, in HexDroid and other clients that support channel metadata.</string>
+    <string name="chan_profile_unsupported">Channel pictures and names need a server with draft/metadata-2. This one doesn\'t offer it.</string>
+    <string name="chan_profile_avatar">Picture address (https)</string>
+    <string name="chan_profile_avatar_error">Use an address that starts with https://</string>
+    <string name="chan_profile_display_name">Display name</string>
+    <string name="chan_profile_save">Save profile</string>
+    <string name="chan_profile_saved">Saved</string>
+    <string name="chan_profile_waiting">Sent. Waiting for the server.</string>
+    <string name="chan_profile_no_reply">The server hasn\'t confirmed this. If it refused, the reason is in the server tab.</string>
+    <string name="chan_profile_clear_hint">Empty a field and save to remove it.</string>
+    <string name="chan_modes_joining">Joining</string>
+    <string name="chan_modes_messages">Messages</string>
+    <string name="chan_modes_listing">Topic and listing</string>
 
     <!-- IRCv3 account registration (draft/account-registration) -->
     <string name="menu_register_account">Register account</string>
@@ -2039,4 +2057,16 @@
     <string name="theme_colour_custom">Custom</string>
     <string name="setting_bubbles">Conversation bubbles</string>
     <string name="setting_bubbles_desc">Message notifications offer to open the conversation as a floating bubble. Turn off to remove the bubble button and close any open bubbles. Android also decides which conversations can bubble, in its notification settings.</string>
+
+    <!-- Topic, paste upload, delete confirmations, passphrase -->
+    <string name="topic_clear">Clear topic</string>
+    <string name="paste_upload_to">Uploads to %1$s</string>
+    <string name="paste_upload_to_filehost">Uses this network\'s upload service</string>
+    <string name="network_delete_title">Delete %1$s?</string>
+    <string name="network_delete_body">Its settings, saved passwords, client certificate, encryption keys and channel settings are removed from this device. Saved chat logs are kept. This can\'t be undone.</string>
+    <string name="script_remove_title">Remove %1$s?</string>
+    <string name="script_remove_body">The script is deleted from this device. This can\'t be undone.</string>
+    <string name="script_remove_body_bundled">Restore default scripts brings it back, but any changes made to it are lost.</string>
+    <string name="passphrase_show">Show passphrase</string>
+    <string name="passphrase_hide">Hide passphrase</string>
 </resources>

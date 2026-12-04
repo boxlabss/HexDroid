@@ -22,9 +22,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -37,12 +46,51 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.boxlabs.hexdroid.R
 import com.boxlabs.hexdroid.data.BackupCrypto
+
+/** A passphrase field with a button to show or hide what is typed. */
+@Composable
+private fun PassphraseField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    shown: Boolean,
+    onToggleShown: () -> Unit,
+    isError: Boolean,
+    supportingText: (@Composable () -> Unit)?,
+    imeAction: ImeAction,
+    onIme: () -> Unit,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(label) },
+        singleLine = true,
+        visualTransformation = if (shown) VisualTransformation.None else PasswordVisualTransformation(),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = imeAction),
+        keyboardActions = KeyboardActions(onNext = { onIme() }, onDone = { onIme() }),
+        trailingIcon = {
+            IconButton(onClick = onToggleShown, modifier = Modifier.focusHighlight(CircleShape)) {
+                Icon(
+                    if (shown) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                    contentDescription = stringResource(if (shown) R.string.passphrase_hide else R.string.passphrase_show),
+                )
+            }
+        },
+        isError = isError,
+        supportingText = supportingText,
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
 
 /** Asks whether the backup should carry the passwords, and for the passphrase that guards them. */
 @Composable
@@ -50,6 +98,8 @@ fun ExportBackupDialog(onExport: (passphrase: String?) -> Unit, onDismiss: () ->
     var include by remember { mutableStateOf(false) }
     var pass by remember { mutableStateOf("") }
     var repeat by remember { mutableStateOf("") }
+    var shown by remember { mutableStateOf(false) }
+    val focus = LocalFocusManager.current
     val tooShort = pass.length < BackupCrypto.MIN_PASSPHRASE_LENGTH
     val mismatch = repeat != pass
     val ok = !include || (!tooShort && !mismatch)
@@ -58,7 +108,7 @@ fun ExportBackupDialog(onExport: (passphrase: String?) -> Unit, onDismiss: () ->
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.backup_export_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(R.string.backup_include_passwords))
@@ -75,29 +125,29 @@ fun ExportBackupDialog(onExport: (passphrase: String?) -> Unit, onDismiss: () ->
                     )
                 }
                 if (include) {
-                    OutlinedTextField(
+                    PassphraseField(
                         value = pass,
                         onValueChange = { pass = it },
-                        label = { Text(stringResource(R.string.backup_passphrase)) },
-                        singleLine = true,
-                        visualTransformation = PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        label = stringResource(R.string.backup_passphrase),
+                        shown = shown,
+                        onToggleShown = { shown = !shown },
                         isError = pass.isNotEmpty() && tooShort,
                         supportingText = { Text(stringResource(R.string.backup_passphrase_short, BackupCrypto.MIN_PASSPHRASE_LENGTH)) },
-                        modifier = Modifier.fillMaxWidth(),
+                        imeAction = ImeAction.Next,
+                        onIme = { focus.moveFocus(FocusDirection.Down) },
                     )
-                    OutlinedTextField(
+                    PassphraseField(
                         value = repeat,
                         onValueChange = { repeat = it },
-                        label = { Text(stringResource(R.string.backup_passphrase_confirm)) },
-                        singleLine = true,
-                        visualTransformation = PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        label = stringResource(R.string.backup_passphrase_confirm),
+                        shown = shown,
+                        onToggleShown = { shown = !shown },
                         isError = repeat.isNotEmpty() && mismatch,
                         supportingText = if (repeat.isNotEmpty() && mismatch) {
                             { Text(stringResource(R.string.backup_passphrase_mismatch)) }
                         } else null,
-                        modifier = Modifier.fillMaxWidth(),
+                        imeAction = ImeAction.Done,
+                        onIme = { if (ok) onExport(pass) },
                     )
                 }
             }
@@ -126,24 +176,25 @@ fun RestorePassphraseDialog(
     onDismiss: () -> Unit,
 ) {
     var pass by remember { mutableStateOf("") }
+    var shown by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.restore_passphrase_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.restore_passphrase_body))
-                OutlinedTextField(
+                PassphraseField(
                     value = pass,
                     onValueChange = { pass = it },
-                    label = { Text(stringResource(R.string.backup_passphrase)) },
-                    singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    label = stringResource(R.string.backup_passphrase),
+                    shown = shown,
+                    onToggleShown = { shown = !shown },
                     isError = wrong,
                     supportingText = if (wrong) {
                         { Text(stringResource(R.string.restore_passphrase_wrong)) }
                     } else null,
-                    modifier = Modifier.fillMaxWidth(),
+                    imeAction = ImeAction.Done,
+                    onIme = { if (pass.isNotEmpty()) onRestore(pass) },
                 )
                 TextButton(onClick = onRestoreWithout, modifier = Modifier.focusHighlight(RoundedCornerShape(50))) {
                     Text(stringResource(R.string.restore_without_passwords))

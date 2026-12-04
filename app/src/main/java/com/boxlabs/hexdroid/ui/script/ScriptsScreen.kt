@@ -303,6 +303,31 @@ private fun ScriptRow(
     onRemove: (String) -> Unit,
     onEdit: (String) -> Unit = {},
 ) {
+    var confirmRemove by remember(s.name) { mutableStateOf(false) }
+    if (confirmRemove) {
+        AlertDialog(
+            onDismissRequest = { confirmRemove = false },
+            title = { Text(stringResource(R.string.script_remove_title, s.name)) },
+            text = {
+                Text(stringResource(if (s.bundled) R.string.script_remove_body_bundled else R.string.script_remove_body))
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmRemove = false
+                        onRemove(s.name)
+                    },
+                    modifier = Modifier.focusHighlight(RoundedCornerShape(50)),
+                ) { Text(stringResource(R.string.remove), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { confirmRemove = false },
+                    modifier = Modifier.tvInitialFocus().focusHighlight(RoundedCornerShape(50)),
+                ) { Text(stringResource(R.string.cancel)) }
+            },
+        )
+    }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -343,7 +368,7 @@ private fun ScriptRow(
                     Modifier.focusHighlight(RoundedCornerShape(50)),
                 ) { Text(stringResource(R.string.edit)) }
                 TextButton(
-                    { onRemove(s.name) },
+                    { confirmRemove = true },
                     Modifier.focusHighlight(RoundedCornerShape(50)),
                 ) { Text(stringResource(R.string.remove), color = MaterialTheme.colorScheme.error) }
             }

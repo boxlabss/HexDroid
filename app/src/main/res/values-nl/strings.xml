@@ -460,7 +460,6 @@
     <string name="list_title">Kanalenlijst</string>
 
     <!-- Chat screen — channel tools -->
-    <string name="chat_fetch_modes">Huidige modi ophalen</string>
     <string name="chat_key_password_label">Sleutel / wachtwoord</string>
     <string name="chat_max_users_label">Max. gebruikers</string>
     <string name="chat_message_label">Bericht</string>
@@ -692,7 +691,6 @@
     <string name="settings_custom_font">Aangepast lettertypebestand…</string>
     <!-- ChatScreen: channel mode panel -->
     <string name="chat_topic_panel">Onderwerp</string>
-    <string name="chat_modes_panel">Kanaalmodi</string>
     <string name="chat_mode_no_external">Geen externe berichten</string>
     <string name="chat_mode_no_external_desc">Berichten blokkeren van gebruikers die niet in het kanaal zijn</string>
     <string name="chat_mode_ops_topic">Alleen ops kunnen het onderwerp wijzigen</string>
@@ -874,6 +872,26 @@
     <string name="metadata_homepage">Homepage-URL</string>
     <string name="metadata_pronouns">Voornaamwoorden</string>
     <string name="metadata_bio">Bio</string>
+    <!-- Channel tools: tabs, channel profile (draft/metadata-2) and mode groups -->
+    <string name="chan_tools_tab_channel">Kanaal</string>
+    <string name="chan_tools_tab_modes">Modi</string>
+    <string name="chan_tools_tab_people">Personen</string>
+    <string name="chan_tools_refresh">Vernieuwen</string>
+    <string name="chan_topic_undo">Wijzigingen ongedaan maken</string>
+    <string name="chan_profile_title">Kanaalprofiel</string>
+    <string name="chan_profile_desc">De afbeelding en naam van dit kanaal in gesprekslijsten en meldingen, in HexDroid en andere clients die kanaalmetadata ondersteunen.</string>
+    <string name="chan_profile_unsupported">Kanaalafbeeldingen en -namen vereisen een server met draft/metadata-2. Deze biedt dat niet.</string>
+    <string name="chan_profile_avatar">Adres van de afbeelding (https)</string>
+    <string name="chan_profile_avatar_error">Gebruik een adres dat met https:// begint</string>
+    <string name="chan_profile_display_name">Weergavenaam</string>
+    <string name="chan_profile_save">Profiel opslaan</string>
+    <string name="chan_profile_saved">Opgeslagen</string>
+    <string name="chan_profile_waiting">Verzonden. Wachten op de server.</string>
+    <string name="chan_profile_no_reply">De server heeft dit niet bevestigd. Als hij het weigerde, staat de reden in het servertabblad.</string>
+    <string name="chan_profile_clear_hint">Maak een veld leeg en sla op om het te verwijderen.</string>
+    <string name="chan_modes_joining">Toegang</string>
+    <string name="chan_modes_messages">Berichten</string>
+    <string name="chan_modes_listing">Onderwerp en zichtbaarheid</string>
 
     <!-- IRCv3 account registration (draft/account-registration) -->
     <string name="menu_register_account">Account registreren</string>
@@ -2037,4 +2055,16 @@
     <string name="theme_colour_custom">Aangepast</string>
     <string name="setting_bubbles">Gespreksbubbels</string>
     <string name="setting_bubbles_desc">Berichtmeldingen bieden aan het gesprek als zwevende bubbel te openen. Zet dit uit om de bubbelknop te verwijderen en open bubbels te sluiten. Android bepaalt in zijn meldingsinstellingen ook welke gesprekken als bubbel mogen verschijnen.</string>
+
+    <!-- Topic, paste upload, delete confirmations, passphrase -->
+    <string name="topic_clear">Onderwerp wissen</string>
+    <string name="paste_upload_to">Wordt geüpload naar %1$s</string>
+    <string name="paste_upload_to_filehost">Gebruikt de uploaddienst van dit netwerk</string>
+    <string name="network_delete_title">%1$s verwijderen?</string>
+    <string name="network_delete_body">De instellingen, opgeslagen wachtwoorden, het clientcertificaat, de versleutelingssleutels en de kanaalinstellingen worden van dit apparaat verwijderd. Opgeslagen chatlogs blijven bewaard. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="script_remove_title">%1$s verwijderen?</string>
+    <string name="script_remove_body">Het script wordt van dit apparaat verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="script_remove_body_bundled">Met ‘Standaardscripts herstellen’ komt het terug, maar wijzigingen eraan gaan verloren.</string>
+    <string name="passphrase_show">Wachtwoordzin tonen</string>
+    <string name="passphrase_hide">Wachtwoordzin verbergen</string>
 </resources>

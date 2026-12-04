@@ -68,6 +68,24 @@ internal object SlashInput {
         return text.substring(0, idx) + "/" + text.substring(idx)
     }
 
+    /** Whitespace that separates command arguments, as "\\s" matches it. */
+    private fun isArgSpace(c: Char) = c == ' ' || c == '\t' || c == '\n' || c == '\u000B' || c == '\u000C' || c == '\r'
+
+    /**
+     * [line] after its first [words] words, with the spacing inside the rest kept as typed.
+     * Words are split the way `split(Regex("\\s+"))` splits them.
+     */
+    fun textAfterWords(line: String, words: Int): String {
+        val s = line.trim()
+        var i = 0
+        repeat(words) {
+            while (i < s.length && isArgSpace(s[i])) i++
+            while (i < s.length && !isArgSpace(s[i])) i++
+        }
+        while (i < s.length && isArgSpace(s[i])) i++
+        return s.substring(i)
+    }
+
     /** The first line of [text] and the remaining lines, or null when there is only one line. */
     fun splitFirstLine(text: String): Pair<String, String?> {
         val normalised = text.replace("\r\n", "\n").replace('\r', '\n')

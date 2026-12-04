@@ -12,17 +12,15 @@
 
 **A fast, modern IRC client for Android.**
 
-[Google Play](https://play.google.com/store/apps/details?id=com.boxlabs.hexdroid) &nbsp;·&nbsp; [IzzyOnDroid](https://apt.izzysoft.de/packages/com.boxlabs.hexdroid) &nbsp;·&nbsp; [Direct Download](https://hexdroid.org/releases/hexdroid-latest.apk) &nbsp;·&nbsp; [Documentation](https://hexdroid.org/)
+[Google Play](https://play.google.com/store/apps/details?id=com.boxlabs.hexdroid) &nbsp;·&nbsp; [IzzyOnDroid](https://apt.izzysoft.de/packages/com.boxlabs.hexdroid) &nbsp;·&nbsp; [Direct download](https://hexdroid.org/releases/hexdroid-latest.apk) &nbsp;·&nbsp; [Documentation](https://hexdroid.org/)
 
 </div>
 
 ---
 
-HexDroid is a free and open source IRC client for Android. It provides a clean, modern interface while supporting the features users expect from a desktop client — including IRCv3 capabilities, SASL authentication, TLS encryption, bouncer support, DCC file transfers, end-to-end encrypted chat, TOR, scripting support and an array of commands.
+HexDroid is a free and open source IRC client for Android phones, tablets and Android TV. It has what you'd expect from a desktop client (IRCv3, SASL, TLS, bouncers, DCC and scripting) along with end-to-end encrypted chat and Tor support, in a Material 3 interface made for touch.
 
-> **Requirements:** Android 8.0 (API 26) or higher &nbsp;·&nbsp; **License:** GPLv3
-
----
+> **Requires** Android 8.0 (API 26) or newer &nbsp;·&nbsp; **License** GPLv3 &nbsp;·&nbsp; **Languages** 16
 
 ## Screenshots
 
@@ -32,30 +30,49 @@ HexDroid is a free and open source IRC client for Android. It provides a clean, 
 <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="30%" alt="Settings" />
 </div>
 
----
 ## Features
- 
-- Multiple network profiles, each with its own nick, SASL, TLS, autojoin, and encoding settings
-- Tor and SOCKS proxy support
-- Comprehensive IRCv3 support
-- Bouncer support (ZNC, soju) with profile discovery
-- End-to-end encrypted chat per channel/PM: automatic `+AGE`, AES-256-GCM (`+AGM`), and Blowfish/FiSH (`+OK`)
-- Scripting engine: sandboxed `.hex` scripts add commands, react to events, draw native UI, and call HTTP APIs
-- TOFU certificate pinning, SASL (PLAIN / SCRAM-SHA-256 / EXTERNAL), client certificates
-- DCC SEND/CHAT, including TLS-encrypted SSEND/SCHAT. RESUME support for file transfers and IPv6 support
-- `irc://` / `ircs://` link handling, image/video previews, mIRC + ANSI colour and ASCII art rendering
-- Per-network ignore list, mute list, channel op tools, IRCop panel
-- Channel /list, lag indicator, nick `@` and `/command` autocompletion
-- Material Design 3 light, dark, and Matrix themes; adjustable fonts; 15 languages
-- Backup/restore: network profiles and settings exported as JSON
 
----
+**Connecting**
+- Several networks at once, each with its own nick, login, TLS, encoding, auto-join list and post-connect commands
+- Always connected: stays online in the background and reconnects by itself, optionally after a device restart
+- ZNC and soju bouncers, including network discovery`
+- Tor and SOCKS proxies, and servers on your local network
+- `irc://` and `ircs://` links open in HexDroid
 
-### Documentation
+**Security and privacy**
+- TLS by default, Trust On First Use pinning for self-signed certificates, and client certificates
+- SASL PLAIN (over TLS only), EXTERNAL and SCRAM-SHA-256
+- Passwords encrypted with the Android Keystore
+- End-to-end encrypted channels and private messages: automatic group keys (`+AGE`), AES-256-GCM (`+AGM`) and Blowfish/FiSH (`+OK`)
+- No ads, analytics, crash reporters or third-party SDKs.
 
-Information about what HexDroid does, including what is available for IRCv3 supported servers, with scripting and troubleshooting guides are available at [hexdroid.org](https://hexdroid.org)
+**IRCv3**
+- Replies, reactions, typing indicators, read markers, chat history, multiline messages, account tags and more
+- Metadata: avatars, display names, colours and statuses for people and channels
+- Push notifications through UnifiedPush on servers with web push
+- See the [IRCv3 reference](https://hexdroid.org/reference) for every supported capability
 
-## Installation
+**Chatting**
+- Swipe to reply, nick and `/command` completion (Tab on a keyboard), and a draft kept for every conversation
+- One notification per conversation with reply, mark read and mute, plus bubbles and a floating chat window
+- Notify list for friends coming online, a Mentions view across all networks, and sharing from other apps
+- Paste guard: asks before a long paste floods a channel, and can upload it as a paste instead
+- Image, video and link previews, mIRC and ANSI colours, and ASCII art that fits the screen
+- Search one conversation or all of them, jump to unread, and browse the channel list
+- Channel tools for ops (topic, modes, kick and ban, ban lists, channel avatar) and an IRCop panel
+- Ignore and mute lists
+- DCC SEND and CHAT with resume, IPv6 and TLS-encrypted SSEND/SCHAT (off by default)
+
+**Making it yours**
+- Light, dark and Matrix themes, accent colours, and adjustable fonts and spacing
+- Searchable settings
+- Sandboxed `.hex` scripts that add commands, react to events, draw native UI and call HTTP APIs
+- Auto-away, per-network encoding and custom nick colours
+- Backup and restore as JSON, with saved passwords encrypted under a passphrase
+- Optional chat logs, kept on the device or in a folder you pick
+- Remote control navigation on Android TV
+
+## Install
 
 <table>
 <tr>
@@ -72,7 +89,7 @@ Information about what HexDroid does, including what is available for IRCv3 supp
 
 [<img src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroidButtonGreyBorder_nofont.png" height="35" alt="Get it at IzzyOnDroid">](https://apt.izzysoft.de/packages/com.boxlabs.hexdroid)
 
-*Available via the [IzzyOnDroid F-Droid repo](https://apt.izzysoft.de/fdroid/).*
+*In the [IzzyOnDroid F-Droid repo](https://apt.izzysoft.de/fdroid/).*
 
 </td>
 <td align="center">
@@ -85,92 +102,88 @@ Information about what HexDroid does, including what is available for IRCv3 supp
 </tr>
 </table>
 
-**Build from source:**
+## Quick start
+
+1. Open **Networks**, tap **+**, and enter the server's hostname and port (`6697` for TLS).
+2. Set your nickname, and your SASL account if you have one.
+3. Save, then tap **Connect**.
+4. Type `/join #channel`, or tap **Channel list** to browse.
+
+**To encrypt a conversation,** open the channel or private chat, choose **Secure Chat** from the overflow menu (⋮), generate a key and share it with your contact. Once they've imported it, check that the safety numbers match. The [encryption guide](https://hexdroid.org/encryption) walks through it.
+
+## Documentation guides
+
+[Getting started](https://hexdroid.org/getting-started) ·
+[Features](https://hexdroid.org/features) ·
+[IRCv3 reference](https://hexdroid.org/reference) ·
+[Commands](https://hexdroid.org/commands) ·
+[Encryption](https://hexdroid.org/encryption) ·
+[Scripting](https://hexdroid.org/scripting) ·
+[Script reference](https://hexdroid.org/script-reference) ·
+[Troubleshooting](https://hexdroid.org/troubleshooting)
+
+## Build from source
+
+You need JDK 17 or newer and the Android SDK (compile SDK 37).
 
 ```bash
 git clone https://github.com/boxlabss/hexdroid.git
 cd hexdroid
-./gradlew assembleRelease
+./gradlew assembleDebug     # a debug build you can install
+./gradlew assembleRelease   # an unsigned release build, see Reproducible builds
 ```
----
-
-## Quick Start
-
-1. Tap **Networks** and the **+ button** to enter a server hostname and port (`6697` for TLS)
-2. Set your nickname; optionally configure SASL credentials
-3. Save and tap **Connect**
-4. Use `/join #channel` or tap **Channel list** to browse
-
-**To encrypt a conversation:** open the channel or DM, tap the overflow menu (⋮) **Secure Chat**, generate a key, and share it with your contact. Import the same key on their device and confirm the safety numbers match. See the [encryption guide](https://hexdroid.org/encryption) for step-by-step instructions.
-
----
 
 ## Privacy
 
-No ads, analytics, crash reporters, or third-party SDKs. The app communicates only with the IRC servers you configure. All data is stored locally and deleted with the app. End-to-end encryption keys never leave the device. See the full [privacy policy](https://hexdroid.org/privacy).
-
----
-
-## Changelog
-
-See [CHANGELOG.md](CHANGELOG.md) for the full version history.
-
----
+No ads, analytics, crash reporters or third-party SDKs. HexDroid talks only to the IRC servers you add and, when you use them, the services you choose: a paste or upload site, a push distributor, or the pages behind previews. Everything is stored on the device and removed with the app, and encryption keys never leave it. Read the full [privacy policy](https://hexdroid.org/privacy).
 
 ## Support
 
 | Where | Link |
 |---|---|
+| IRC | [#HexDroid on irc.afternet.org](ircs://irc.afternet.org:6697/HexDroid) |
 | Email | android@boxlabs.co.uk |
-| IRC | [ircs://irc.afternet.org:6697/HexDroid](ircs://irc.afternet.org:6697/HexDroid) |
-
----
+| Issues | [GitHub issues](https://github.com/boxlabss/HexDroid/issues) |
 
 ## Contributing
 
-Bug reports and pull requests are welcome. Please open an issue before submitting a PR for non-trivial changes.
+Bug reports and pull requests are welcome. For anything bigger than a small fix, please open an issue first.
 
-**Bug reports should include:**
-
+**A good bug report includes:**
 - Device model and Android version
-- HexDroid version (Settings → About)
+- HexDroid version (Settings > About)
 - Steps to reproduce
-- Relevant logcat output (Android Studio > Logcat, filter by `hexdroid`)
+- Logcat output if you can get it (Android Studio > Logcat, filtered by `hexdroid`)
 
-**Developers:**
+**Translations** are in `app/src/main/res/values-*/strings.xml`. A pull request adding a language or fixing a translation is very welcome.
 
-Plugins for E2E +AGM encryption are available for some desktop and a terminal client in `/aes-client-plugins`
-The docs for both +AGM and +AGE are in `/docs` and client authors wanting to interoperate with HexDroid's encryption should start there.
+**Client authors** who want to talk to HexDroid's encryption should start with the specs in [`docs/`](docs): [`+AGE` handshake](docs/age-handshake-spec.md), [`+AGE` wire format](docs/age-wire-format.md) and [`+AGM` wire format](docs/agm-wire-format.md). Plugins for `+AGM` in HexChat, irssi and WeeChat are in [`aes-client-plugins/`](aes-client-plugins). The scripting language is described in [`docs/hex-scripting.md`](docs/hex-scripting.md).
 
-Translations are managed in the string resources under `app/src/main/res/values-*/`. If your language is missing or incomplete, a PR updating the relevant `strings.xml` is very welcome.
+The full history is in [CHANGELOG.md](CHANGELOG.md).
 
----
+## Reproducible builds
 
-## Reproducible Builds
+The Play Store and IzzyOnDroid releases are [reproducibly buildable](https://reproducible-builds.org/). The `RB Status` badge links to the verification record.
 
-The Play Store and IzzyOnDroid releases are [reproducibly buildable](https://reproducible-builds.org/). The `RB Status` badge above links to the verification record.
-
-To verify locally:
+To check one yourself:
 
 ```bash
-# 1. Build from a clean checkout. No KEYSTORE_* variables set.
+# 1. Build from a clean checkout, with no KEYSTORE_* variables set.
 ./gradlew clean assembleRelease
 #    -> app/build/outputs/apk/release/app-release-unsigned.apk
 
-# 2. Fetch the published APK you want to check against.
+# 2. Fetch the published APK to compare against.
 curl -LO https://hexdroid.org/releases/hexdroid-latest.apk
 
-# 3. Compare. apksigcopier's "compare" does this properly: it copies the signature across and diffs everything else.
+# 3. Compare. apksigcopier copies the signature across and diffs everything else.
 pip install apksigcopier
 apksigcopier compare hexdroid-latest.apk --unsigned \
     app/build/outputs/apk/release/app-release-unsigned.apk
 ```
 
-A clean run prints nothing and exits 0. For a byte-level look at any difference, `diffoscope` over the two APKs is the usual next step.
+A match prints nothing and exits 0. To see any difference byte by byte, run `diffoscope` over the two APKs.
 
-Building a signed release requires all four of `KEYSTORE_FILE`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`. Setting only some of them fails the build. Automated or scripted release builds should pass `-PrequireSigning=true`, which fails the build if nothing will sign the output, so a misconfigured runner cannot quietly produce an unsigned APK.
-
----
+A signed release build needs all four of `KEYSTORE_FILE`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`; setting only some of them fails the build. Scripted release builds should pass `-PrequireSigning=true`, which fails the build when nothing will sign the output, so a misconfigured runner can't quietly produce an unsigned APK.
 
 ## License
 
@@ -181,9 +194,7 @@ the Free Software Foundation, either version 3 of the License, or
 (at your option) any later version.
 ```
 
-Full license text in [LICENSE](LICENSE).
-
----
+The full text is in [LICENSE](LICENSE).
 
 <div align="center">
 

@@ -460,7 +460,6 @@
     <string name="list_title">Kanal listesi</string>
 
     <!-- Chat screen — channel tools -->
-    <string name="chat_fetch_modes">Mevcut modları al</string>
     <string name="chat_key_password_label">Anahtar / şifre</string>
     <string name="chat_max_users_label">Maks. kullanıcı</string>
     <string name="chat_message_label">Mesaj</string>
@@ -692,7 +691,6 @@
     <string name="settings_custom_font">Özel yazı tipi dosyası…</string>
     <!-- ChatScreen: channel mode panel -->
     <string name="chat_topic_panel">Konu</string>
-    <string name="chat_modes_panel">Kanal modları</string>
     <string name="chat_mode_no_external">Harici mesaj yok</string>
     <string name="chat_mode_no_external_desc">Kanalda olmayan kullanıcıların mesajlarını engelle</string>
     <string name="chat_mode_ops_topic">Konuyu yalnızca oplar değiştirebilir</string>
@@ -874,6 +872,26 @@
     <string name="metadata_homepage">Ana sayfa adresi</string>
     <string name="metadata_pronouns">Zamirler</string>
     <string name="metadata_bio">Hakkında</string>
+    <!-- Channel tools: tabs, channel profile (draft/metadata-2) and mode groups -->
+    <string name="chan_tools_tab_channel">Kanal</string>
+    <string name="chan_tools_tab_modes">Modlar</string>
+    <string name="chan_tools_tab_people">Kişiler</string>
+    <string name="chan_tools_refresh">Yenile</string>
+    <string name="chan_topic_undo">Değişiklikleri geri al</string>
+    <string name="chan_profile_title">Kanal profili</string>
+    <string name="chan_profile_desc">Bu kanal için sohbet listelerinde ve bildirimlerde gösterilen resim ve ad. HexDroid ve kanal meta verilerini destekleyen diğer istemcilerde görünür.</string>
+    <string name="chan_profile_unsupported">Kanal resimleri ve adları için draft/metadata-2 destekli bir sunucu gerekir. Bu sunucu bunu sunmuyor.</string>
+    <string name="chan_profile_avatar">Resim adresi (https)</string>
+    <string name="chan_profile_avatar_error">https:// ile başlayan bir adres kullanın</string>
+    <string name="chan_profile_display_name">Görünen ad</string>
+    <string name="chan_profile_save">Profili kaydet</string>
+    <string name="chan_profile_saved">Kaydedildi</string>
+    <string name="chan_profile_waiting">Gönderildi. Sunucu bekleniyor.</string>
+    <string name="chan_profile_no_reply">Sunucu bunu onaylamadı. Reddettiyse nedeni sunucu sekmesinde.</string>
+    <string name="chan_profile_clear_hint">Kaldırmak için bir alanı boşaltıp kaydedin.</string>
+    <string name="chan_modes_joining">Katılım</string>
+    <string name="chan_modes_messages">Mesajlar</string>
+    <string name="chan_modes_listing">Konu ve görünürlük</string>
 
     <!-- IRCv3 account registration (draft/account-registration) -->
     <string name="menu_register_account">Hesap oluştur</string>
@@ -2037,4 +2055,16 @@
     <string name="theme_colour_custom">Özel</string>
     <string name="setting_bubbles">Sohbet baloncukları</string>
     <string name="setting_bubbles_desc">Mesaj bildirimleri sohbeti yüzen bir baloncukta açmayı önerir. Baloncuk düğmesini kaldırmak ve açık baloncukları kapatmak için kapat. Hangi sohbetlerin baloncuk olabileceğine Android de kendi bildirim ayarlarında karar verir.</string>
+
+    <!-- Topic, paste upload, delete confirmations, passphrase -->
+    <string name="topic_clear">Konuyu temizle</string>
+    <string name="paste_upload_to">%1$s adresine yüklenir</string>
+    <string name="paste_upload_to_filehost">Bu ağın yükleme hizmetini kullanır</string>
+    <string name="network_delete_title">%1$s silinsin mi?</string>
+    <string name="network_delete_body">Ayarları, kayıtlı parolaları, istemci sertifikası, şifreleme anahtarları ve kanal ayarları bu cihazdan kaldırılır. Kayıtlı sohbet günlükleri korunur. Bu geri alınamaz.</string>
+    <string name="script_remove_title">%1$s kaldırılsın mı?</string>
+    <string name="script_remove_body">Betik bu cihazdan silinir. Bu geri alınamaz.</string>
+    <string name="script_remove_body_bundled">“Varsayılan betikleri geri yükle” onu geri getirir, ancak üzerinde yapılan değişiklikler kaybolur.</string>
+    <string name="passphrase_show">Parola ifadesini göster</string>
+    <string name="passphrase_hide">Parola ifadesini gizle</string>
 </resources>

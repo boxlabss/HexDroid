@@ -1340,3 +1340,7 @@ internal fun IrcViewModel.splitMessageByLength(text: String, maxLen: Int): List<
 
     return chunks.filter { it.isNotEmpty() }
 }
+
+/** [netId]'s advertised ISUPPORT length limit for [key], such as TOPICLEN, or 0 when unknown. */
+fun IrcViewModel.serverLengthLimit(netId: String, key: String): Int =
+    runtimes[netId]?.client?.isupportLengthLimit(key) ?: 0

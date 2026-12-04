@@ -63,6 +63,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.foundation.layout.FlowRow
@@ -2005,11 +2006,18 @@ fun SettingsScreen(
                 )
             },
             confirmButton = {
-                Button(onClick = {
-                    showRestoreConfirmDialog = false
-                    pendingRestoreUri?.let { uri -> onImportBackup(uri) }
-                    pendingRestoreUri = null
-                }, modifier = Modifier.tvInitialFocus().focusHighlight(RoundedCornerShape(50))) {
+                Button(
+                    onClick = {
+                        showRestoreConfirmDialog = false
+                        pendingRestoreUri?.let { uri -> onImportBackup(uri) }
+                        pendingRestoreUri = null
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError,
+                    ),
+                    modifier = Modifier.focusHighlight(RoundedCornerShape(50)),
+                ) {
                     Text(stringResource(R.string.settings_restore_confirm_ok))
                 }
             },
@@ -2017,7 +2025,7 @@ fun SettingsScreen(
                 TextButton(onClick = {
                     showRestoreConfirmDialog = false
                     pendingRestoreUri = null
-                }, modifier = Modifier.focusHighlight(RoundedCornerShape(50))) {
+                }, modifier = Modifier.tvInitialFocus().focusHighlight(RoundedCornerShape(50))) {
                     Text(stringResource(R.string.cancel))
                 }
             }

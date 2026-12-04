@@ -194,7 +194,7 @@ internal val IRC_COMMANDS = listOf(
     IrcCommand("mentions", "/mentions", R.string.cmd_mentions),
     IrcCommand("register", "/register [account] [email] <password>", R.string.cmd_register),
     IrcCommand("verify", "/verify [account] <code>", R.string.cmd_verify),
-    IrcCommand("metadata", "/metadata [target] <sub> | <key> [value]", R.string.cmd_metadata),
+    IrcCommand("metadata", "/metadata [target] <sub> | <#channel> set <key> [value] | <key> [value]", R.string.cmd_metadata),
     IrcCommand("redact", "/redact [target] <msgid> [reason]", R.string.cmd_redact),
 )
 

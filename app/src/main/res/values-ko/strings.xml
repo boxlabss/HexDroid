@@ -460,7 +460,6 @@
     <string name="list_title">채널 목록</string>
 
     <!-- Chat screen — channel tools -->
-    <string name="chat_fetch_modes">현재 모드 가져오기</string>
     <string name="chat_key_password_label">키 / 비밀번호</string>
     <string name="chat_max_users_label">최대 사용자</string>
     <string name="chat_message_label">메시지</string>
@@ -692,7 +691,6 @@
     <string name="settings_custom_font">사용자 정의 폰트 파일…</string>
     <!-- ChatScreen: channel mode panel -->
     <string name="chat_topic_panel">주제</string>
-    <string name="chat_modes_panel">채널 모드</string>
     <string name="chat_mode_no_external">외부 메시지 없음</string>
     <string name="chat_mode_no_external_desc">채널에 없는 사용자의 메시지 차단</string>
     <string name="chat_mode_ops_topic">운영자만 주제 변경 가능</string>
@@ -874,6 +872,26 @@
     <string name="metadata_homepage">홈페이지 URL</string>
     <string name="metadata_pronouns">대명사</string>
     <string name="metadata_bio">소개</string>
+    <!-- Channel tools: tabs, channel profile (draft/metadata-2) and mode groups -->
+    <string name="chan_tools_tab_channel">채널</string>
+    <string name="chan_tools_tab_modes">모드</string>
+    <string name="chan_tools_tab_people">사람</string>
+    <string name="chan_tools_refresh">새로고침</string>
+    <string name="chan_topic_undo">변경 취소</string>
+    <string name="chan_profile_title">채널 프로필</string>
+    <string name="chan_profile_desc">대화 목록과 알림에서 이 채널에 표시되는 사진과 이름입니다. HexDroid와 채널 메타데이터를 지원하는 다른 클라이언트에 표시됩니다.</string>
+    <string name="chan_profile_unsupported">채널 사진과 이름에는 draft/metadata-2를 지원하는 서버가 필요합니다. 이 서버는 지원하지 않습니다.</string>
+    <string name="chan_profile_avatar">사진 주소 (https)</string>
+    <string name="chan_profile_avatar_error">https://로 시작하는 주소를 사용하세요</string>
+    <string name="chan_profile_display_name">표시 이름</string>
+    <string name="chan_profile_save">프로필 저장</string>
+    <string name="chan_profile_saved">저장됨</string>
+    <string name="chan_profile_waiting">보냈습니다. 서버를 기다리는 중입니다.</string>
+    <string name="chan_profile_no_reply">서버가 확인하지 않았습니다. 거부했다면 서버 탭에 이유가 있습니다.</string>
+    <string name="chan_profile_clear_hint">항목을 비우고 저장하면 삭제됩니다.</string>
+    <string name="chan_modes_joining">참가</string>
+    <string name="chan_modes_messages">메시지</string>
+    <string name="chan_modes_listing">주제와 목록 표시</string>
 
     <!-- IRCv3 account registration (draft/account-registration) -->
     <string name="menu_register_account">계정 등록</string>
@@ -2037,4 +2055,16 @@
     <string name="theme_colour_custom">사용자 지정</string>
     <string name="setting_bubbles">대화 풍선</string>
     <string name="setting_bubbles_desc">메시지 알림에서 대화를 떠 있는 풍선으로 열 수 있게 합니다. 끄면 풍선 버튼이 사라지고 열려 있는 풍선도 닫힙니다. 어떤 대화를 풍선으로 표시할지는 Android 알림 설정에서도 정해집니다.</string>
+
+    <!-- Topic, paste upload, delete confirmations, passphrase -->
+    <string name="topic_clear">주제 지우기</string>
+    <string name="paste_upload_to">%1$s에 업로드</string>
+    <string name="paste_upload_to_filehost">이 네트워크의 업로드 서비스 사용</string>
+    <string name="network_delete_title">%1$s을(를) 삭제할까요?</string>
+    <string name="network_delete_body">이 네트워크의 설정, 저장된 비밀번호, 클라이언트 인증서, 암호화 키, 채널 설정이 이 기기에서 삭제됩니다. 저장된 채팅 로그는 유지됩니다. 되돌릴 수 없습니다.</string>
+    <string name="script_remove_title">%1$s을(를) 제거할까요?</string>
+    <string name="script_remove_body">스크립트가 이 기기에서 삭제됩니다. 되돌릴 수 없습니다.</string>
+    <string name="script_remove_body_bundled">“기본 스크립트 복원”으로 되돌릴 수 있지만, 바꾼 내용은 사라집니다.</string>
+    <string name="passphrase_show">암호문구 표시</string>
+    <string name="passphrase_hide">암호문구 숨기기</string>
 </resources>

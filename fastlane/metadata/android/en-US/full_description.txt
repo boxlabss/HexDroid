@@ -1,40 +1,70 @@
-HexDroid is a clean, fast, open-source IRC client for modern Android. Connect to your favourite networks, chat with friends and communities, and never miss a mention—all from a Material Design interface built for mobile.
+HexDroid is a fast, modern IRC client for Android. Join your favourite networks, keep up with friends and communities, and never miss a mention, from an interface made for phones, tablets and Android TV.
 
 <b>Connect anywhere</b>
-- Always Connected for persistent sessions and automatic reconnection
-- Multiple network profiles with independent settings
-- Auto-connect, auto-join and optional post-connect commands
-- ZNC and soju bouncer support
+• Several networks at once, each with its own nick, login, encoding and auto-join list
+• Always connected: stays online in the background and reconnects by itself, even after a restart if you choose
+• ZNC and soju bouncers
+• Tor and SOCKS proxies, and servers on your local network
 
-<b>Security</b>
-- TLS by default with Trust On First Use (TOFU) pinning for self-signed certificates
-- SASL authentication: PLAIN, EXTERNAL (client certificates) and SCRAM-SHA-256
-- Credentials encrypted with the Android Keystore
-- Secure Chat with AES-256-GCM end-to-end encryption, Authenticated Group Exchange, FiSH for backwards compatibility.
-- Tor and SOCKS proxy support
+<b>Secure by default</b>
+• TLS on every connection, with Trust On First Use pinning for self-signed certificates
+• SASL: PLAIN (over TLS only), EXTERNAL with client certificates, and SCRAM-SHA-256
+• Passwords encrypted with the Android Keystore
+• Secure Chat: end-to-end encrypted channels and private messages with AES-256-GCM, automatic group keys, and FiSH for older clients
 
-<b>Chat experience</b>
-- Mention notifications with quick reply, swipe-to-reply and inline quote previews
-- IRCv3 features including typing indicators, chat history, reactions, read markers and account tags
-- /command and @nick autocomplete, colour-coded nicknames, mIRC/ANSI formatting and inline media previews
-- Search, jump to unread, operator tools, ignore lists and notification muting
+<b>Modern IRC (IRCv3)</b>
+• Swipe a message to reply, with a quoted preview
+• Chat history, typing indicators and reactions, plus read markers that sync with your other clients
+• Avatars, display names and statuses
+• Push notifications through UnifiedPush on servers that support them
+
+<b>Notifications</b>
+• Alerts for mentions and private messages, with reply, mark read and mute right in the notification
+• One notification per conversation, with avatars and bubbles
+• Notify list: know when friends come online
+• A Mentions view gathers every highlight across your networks
+
+<b>Everything for chatting</b>
+• Nick and /command completion, and a draft kept for every conversation
+• Emoji and upload buttons in the message box, and share from other apps into any chat
+• Paste guard asks before a long paste floods a channel, and can upload it as a paste instead
+• Image, video and link previews (link previews are off until you turn them on)
+• mIRC and ANSI colours with a colour picker, and ASCII art that fits the screen
+• Search one conversation or all of them, and jump to unread
+• Floating chat window over other apps
+• Channel tools for ops and halfops, and an IRCop panel
+• Ignore list by nick or hostmask, and per-conversation muting
+
+<b>Make it yours</b>
+• Light, dark and Matrix themes, accent colours, and adjustable fonts and spacing
+• Colour-coded nicks with 45 distinct hues
+• Available in 16 languages, with searchable settings
+• .hex scripting: add commands, react to events and build small tools
+• Optional auto-away and post-connect commands
+• Back up and restore networks and settings, with saved passwords protected by a passphrase
+• Optional chat logs, kept only on your device
 
 <b>DCC file transfers</b>
-- Send and receive files, DCC Chat, passive/reverse DCC, Secure DCC (SSEND/SCHAT), RESUME and IPv6 support
-
-<b>Customisation</b>
-- Multiple languages and .hex scripting
-- Per-network character encoding
-- Custom nick colours and drag-and-drop network ordering
-- Backup and restore settings as JSON
-- Optional on-device chat logging
+• Send and receive files and chat directly, with passive DCC, resume, IPv6 and TLS-encrypted SSEND/SCHAT
+• Off by default: turn it on in Settings when you need it
 
 <b>Privacy</b>
-No ads, no analytics and no tracking. Your messages and credentials are sent only to the IRC servers you choose.
+• No ads, no analytics, no tracking
+• Messages and passwords go only to the servers you choose
+• Previews and avatars are never fetched over a proxied connection
 
-IRCv3 features depend on server support. Background connectivity may vary depending on your device's battery settings.
+<b>Permissions</b>
+• Network access: to connect to IRC servers, including ones on your local network
+• Notifications and vibration: to tell you about mentions and messages
+• Foreground service and wake lock: only used with Always connected
+• Start at boot: only used if you choose to reconnect after a restart
+• Display over other apps: only for the floating window, and you grant it in system settings
 
-Free and open source software, licensed under GPLv3.
+<b>Notes</b>
+IRCv3 features depend on what each server supports. Background connections can be limited by your device's battery settings.
 
-Support: irc.afternet.org #HexDroid
-Privacy policy: https://hexdroid.boxlabs.uk/privacy
+Free and open source, licensed under GPLv3.
+
+Support: #HexDroid on irc.afternet.org
+Guides: hexdroid.org
+Privacy policy: hexdroid.org/privacy

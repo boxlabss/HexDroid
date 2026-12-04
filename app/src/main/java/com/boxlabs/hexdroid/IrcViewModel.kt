@@ -3514,6 +3514,23 @@ fun startAddNetwork() {
         }
     }
 
+    /** Ask for [channel]'s avatar and display name. Replies land in avatarUrls and displayNames. */
+    fun requestChannelMetadata(netId: String, channel: String) {
+        viewModelScope.launch {
+            runCatching { runtimes[netId]?.client?.sendMetadata(channel, "GET", "avatar display-name") }
+        }
+    }
+
+    /** Set one of [channel]'s draft/metadata-2 keys; a null or blank value removes it. */
+    fun setChannelMetadata(netId: String, channel: String, key: String, value: String?) {
+        val v = value?.trim()
+        viewModelScope.launch {
+            runCatching {
+                runtimes[netId]?.client?.sendMetadata(channel, "SET", if (v.isNullOrEmpty()) key else "$key :$v")
+            }
+        }
+    }
+
     /** True when the connected server keeps metadata for users (soju keeps only its own per-target keys). */
     fun serverSupportsMetadata(netId: String): Boolean =
         runtimes[netId]?.client?.let { it.hasCap("draft/metadata-2") && !it.isSoju } == true

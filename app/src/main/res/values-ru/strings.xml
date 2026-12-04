@@ -460,7 +460,6 @@
     <string name="list_title">Список каналов</string>
 
     <!-- Chat screen — channel tools -->
-    <string name="chat_fetch_modes">Получить текущие режимы</string>
     <string name="chat_key_password_label">Ключ / пароль</string>
     <string name="chat_max_users_label">Макс. пользователи</string>
     <string name="chat_message_label">Сообщение</string>
@@ -692,7 +691,6 @@
     <string name="settings_custom_font">Пользовательский файл шрифта…</string>
     <!-- ChatScreen: channel mode panel -->
     <string name="chat_topic_panel">Тема</string>
-    <string name="chat_modes_panel">Режимы канала</string>
     <string name="chat_mode_no_external">Нет внешних сообщений</string>
     <string name="chat_mode_no_external_desc">Блокировать сообщения от пользователей вне канала</string>
     <string name="chat_mode_ops_topic">Только опы могут менять тему</string>
@@ -874,6 +872,26 @@
     <string name="metadata_homepage">URL домашней страницы</string>
     <string name="metadata_pronouns">Местоимения</string>
     <string name="metadata_bio">О себе</string>
+    <!-- Channel tools: tabs, channel profile (draft/metadata-2) and mode groups -->
+    <string name="chan_tools_tab_channel">Канал</string>
+    <string name="chan_tools_tab_modes">Режимы</string>
+    <string name="chan_tools_tab_people">Люди</string>
+    <string name="chan_tools_refresh">Обновить</string>
+    <string name="chan_topic_undo">Отменить изменения</string>
+    <string name="chan_profile_title">Профиль канала</string>
+    <string name="chan_profile_desc">Изображение и название канала в списках разговоров и уведомлениях, в HexDroid и других клиентах с поддержкой метаданных каналов.</string>
+    <string name="chan_profile_unsupported">Для изображений и названий каналов нужен сервер с draft/metadata-2. Этот сервер его не поддерживает.</string>
+    <string name="chan_profile_avatar">Адрес изображения (https)</string>
+    <string name="chan_profile_avatar_error">Укажите адрес, начинающийся с https://</string>
+    <string name="chan_profile_display_name">Отображаемое имя</string>
+    <string name="chan_profile_save">Сохранить профиль</string>
+    <string name="chan_profile_saved">Сохранено</string>
+    <string name="chan_profile_waiting">Отправлено. Ожидание ответа сервера.</string>
+    <string name="chan_profile_no_reply">Сервер не подтвердил изменение. Если он отказал, причина во вкладке сервера.</string>
+    <string name="chan_profile_clear_hint">Очистите поле и сохраните, чтобы удалить его.</string>
+    <string name="chan_modes_joining">Вход</string>
+    <string name="chan_modes_messages">Сообщения</string>
+    <string name="chan_modes_listing">Тема и видимость</string>
 
     <!-- IRCv3 account registration (draft/account-registration) -->
     <string name="menu_register_account">Зарегистрировать аккаунт</string>
@@ -2037,4 +2055,16 @@
     <string name="theme_colour_custom">Свой</string>
     <string name="setting_bubbles">Всплывающие чаты</string>
     <string name="setting_bubbles_desc">Уведомления о сообщениях предлагают открыть беседу во всплывающем чате. Выключите, чтобы убрать кнопку всплывающего чата и закрыть открытые. Android также решает в своих настройках уведомлений, какие беседы могут открываться во всплывающих чатах.</string>
+
+    <!-- Topic, paste upload, delete confirmations, passphrase -->
+    <string name="topic_clear">Очистить тему</string>
+    <string name="paste_upload_to">Загрузка на %1$s</string>
+    <string name="paste_upload_to_filehost">Используется сервис загрузки этой сети</string>
+    <string name="network_delete_title">Удалить %1$s?</string>
+    <string name="network_delete_body">Её настройки, сохранённые пароли, клиентский сертификат, ключи шифрования и настройки каналов будут удалены с этого устройства. Сохранённые логи чата останутся. Это нельзя отменить.</string>
+    <string name="script_remove_title">Удалить %1$s?</string>
+    <string name="script_remove_body">Скрипт будет удалён с этого устройства. Это нельзя отменить.</string>
+    <string name="script_remove_body_bundled">«Восстановить стандартные скрипты» вернёт его, но изменения в нём пропадут.</string>
+    <string name="passphrase_show">Показать парольную фразу</string>
+    <string name="passphrase_hide">Скрыть парольную фразу</string>
 </resources>

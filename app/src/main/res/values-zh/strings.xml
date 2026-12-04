@@ -460,7 +460,6 @@
     <string name="list_title">频道列表</string>
 
     <!-- Chat screen — channel tools -->
-    <string name="chat_fetch_modes">获取当前模式</string>
     <string name="chat_key_password_label">密钥 / 密码</string>
     <string name="chat_max_users_label">最大用户数</string>
     <string name="chat_message_label">消息</string>
@@ -692,7 +691,6 @@
     <string name="settings_custom_font">自定义字体文件…</string>
     <!-- ChatScreen: channel mode panel -->
     <string name="chat_topic_panel">主题</string>
-    <string name="chat_modes_panel">频道模式</string>
     <string name="chat_mode_no_external">禁止外部消息</string>
     <string name="chat_mode_no_external_desc">屏蔽不在频道中的用户的消息</string>
     <string name="chat_mode_ops_topic">仅运营者可更改主题</string>
@@ -874,6 +872,26 @@
     <string name="metadata_homepage">主页 URL</string>
     <string name="metadata_pronouns">代词</string>
     <string name="metadata_bio">简介</string>
+    <!-- Channel tools: tabs, channel profile (draft/metadata-2) and mode groups -->
+    <string name="chan_tools_tab_channel">频道</string>
+    <string name="chan_tools_tab_modes">模式</string>
+    <string name="chan_tools_tab_people">成员</string>
+    <string name="chan_tools_refresh">刷新</string>
+    <string name="chan_topic_undo">撤销更改</string>
+    <string name="chan_profile_title">频道资料</string>
+    <string name="chan_profile_desc">此频道在会话列表和通知中显示的图片和名称，HexDroid 及其他支持频道元数据的客户端都会显示。</string>
+    <string name="chan_profile_unsupported">频道图片和名称需要支持 draft/metadata-2 的服务器，此服务器不支持。</string>
+    <string name="chan_profile_avatar">图片地址 (https)</string>
+    <string name="chan_profile_avatar_error">请使用以 https:// 开头的地址</string>
+    <string name="chan_profile_display_name">显示名称</string>
+    <string name="chan_profile_save">保存资料</string>
+    <string name="chan_profile_saved">已保存</string>
+    <string name="chan_profile_waiting">已发送，正在等待服务器。</string>
+    <string name="chan_profile_no_reply">服务器尚未确认。如果被拒绝，原因会显示在服务器标签页中。</string>
+    <string name="chan_profile_clear_hint">清空某项并保存即可删除。</string>
+    <string name="chan_modes_joining">加入</string>
+    <string name="chan_modes_messages">消息</string>
+    <string name="chan_modes_listing">主题与列表</string>
 
     <!-- IRCv3 account registration (draft/account-registration) -->
     <string name="menu_register_account">注册账号</string>
@@ -2037,4 +2055,16 @@
     <string name="theme_colour_custom">自定义</string>
     <string name="setting_bubbles">对话气泡</string>
     <string name="setting_bubbles_desc">消息通知会提供以浮动气泡打开对话的选项。关闭后会移除气泡按钮并关闭已打开的气泡。哪些对话可以显示为气泡，也由 Android 的通知设置决定。</string>
+
+    <!-- Topic, paste upload, delete confirmations, passphrase -->
+    <string name="topic_clear">清除话题</string>
+    <string name="paste_upload_to">上传到 %1$s</string>
+    <string name="paste_upload_to_filehost">使用此网络的上传服务</string>
+    <string name="network_delete_title">删除 %1$s？</string>
+    <string name="network_delete_body">它的设置、已保存的密码、客户端证书、加密密钥和频道设置将从此设备中移除。已保存的聊天日志会保留。此操作无法撤销。</string>
+    <string name="script_remove_title">移除 %1$s？</string>
+    <string name="script_remove_body">该脚本将从此设备中删除。此操作无法撤销。</string>
+    <string name="script_remove_body_bundled">“恢复默认脚本”可以找回它，但对它所做的更改会丢失。</string>
+    <string name="passphrase_show">显示口令</string>
+    <string name="passphrase_hide">隐藏口令</string>
 </resources>

@@ -44,7 +44,7 @@ our %IRSSI = (
     name        => 'hexdroid_agm',
     description => 'End-to-end AES-256-GCM (+AGM) encryption.',
     license     => 'GPL-3.0-or-later',
-    url         => 'https://hexdroid.boxlabs.uk/',
+    url         => 'https://hexdroid.org/',
 );
 
 # --------------------------------------------------------------------------- #
