@@ -72,6 +72,9 @@ HexDroid is a free and open source IRC client for Android phones, tablets and An
 - Optional chat logs, kept on the device or in a folder you pick
 - Remote control navigation on Android TV
 
+**Accessibility**
+For screen readers and braille users, a fork of HexDroid is available here: https://dev.terrible.fail/heidrun/
+ 
 ## Install
 
 <table>
