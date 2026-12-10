@@ -12,6 +12,41 @@
     <string name="welcome_nick_error_empty">Псевдоним не может быть пустым</string>
     <string name="welcome_nick_error_invalid">Псевдоним содержит недопустимые символы</string>
     <string name="welcome_nick_error_long">Псевдоним должен содержать не более 16 символов</string>
+    <string name="setup_step">Шаг %1$d из %2$d</string>
+    <string name="setup_topics_title">Что вас интересует?</string>
+    <string name="setup_topics_subtitle">Выберите несколько тем, и мы предложим каналы, к которым можно присоединиться.</string>
+    <string name="setup_topics_loading">Загрузка предложений…</string>
+    <string name="setup_topics_unavailable">Сейчас не удаётся загрузить предложения. Вы можете пропустить этот шаг и найти каналы позже в разделе «Сети».</string>
+    <string name="setup_channels_title">Предлагаемые каналы</string>
+    <string name="setup_channels_subtitle">Отметьте каналы, к которым хотите присоединиться. Любой из них можно покинуть позже.</string>
+    <string name="setup_channel_users">Пользователей: %1$s</string>
+    <string name="setup_topic_show_all">Показать все (%1$d)</string>
+    <string name="setup_finish">Готово</string>
+    <string name="setup_finish_count">Готово (выбрано: %1$d)</string>
+    <string name="discover_title">Найти каналы</string>
+    <string name="discover_join_count">Присоединиться (%1$d)</string>
+    <string name="discover_search_hint">Поиск каналов</string>
+    <string name="discover_search_clear">Очистить поиск</string>
+    <string name="discover_searching">Поиск…</string>
+    <string name="discover_no_results">Каналы не найдены. Попробуйте другое слово.</string>
+    <string name="discover_search_failed">Поиск сейчас недоступен.</string>
+    <string name="discover_load_more">Загрузить ещё</string>
+    <string name="discover_results_count">Результатов: %1$s</string>
+    <string name="discover_added">Добавлен</string>
+    <string name="topic_chat">Общение</string>
+    <string name="topic_linux">Linux</string>
+    <string name="topic_programming">Программирование</string>
+    <string name="topic_gaming">Игры</string>
+    <string name="topic_music">Музыка и радио</string>
+    <string name="topic_anime">Аниме и манга</string>
+    <string name="topic_retro">Ретрокомпьютеры</string>
+    <string name="topic_security">Безопасность и приватность</string>
+    <string name="topic_science">Наука и космос</string>
+    <string name="topic_sports">Спорт</string>
+    <string name="topic_movies">Фильмы и сериалы</string>
+    <string name="topic_books">Книги и писательство</string>
+    <string name="topic_news">Новости</string>
+    <string name="topic_help">Помощь по IRC</string>
 
     <!-- Common / Navigation -->
     <string name="back">Назад</string>
@@ -453,6 +488,21 @@
     <string name="networks_move_up">Переместить вверх</string>
     <string name="networks_move_down">Переместить вниз</string>
     <string name="networks_empty_detail">Выберите сеть, чтобы увидеть её сведения</string>
+    <string name="networks_open">Открыть</string>
+    <string name="networks_summary">Подключено: %1$d из %2$d</string>
+    <string name="networks_section_favourites">Избранные</string>
+    <string name="networks_section_other">Другие сети</string>
+    <string name="networks_search">Поиск сетей</string>
+    <string name="networks_search_empty">Нет подходящих сетей</string>
+    <string name="networks_info_server">Сервер</string>
+    <string name="networks_info_security">Безопасность</string>
+    <string name="networks_info_tls">Шифрование (TLS)</string>
+    <string name="networks_info_plaintext">Без шифрования</string>
+    <string name="networks_info_account">Аккаунт</string>
+    <string name="networks_info_lag">Задержка</string>
+    <string name="networks_info_lag_ms">%1$d мс</string>
+    <string name="networks_info_proxy">Прокси</string>
+    <string name="networks_info_bouncer">Bouncer</string>
 
     <!-- Channel / List screen -->
     <string name="list_channels_title">Каналы</string>
@@ -469,7 +519,6 @@
     <string name="chat_quiets_title">Заглушённые</string>
     <string name="chat_except_title">Исключения</string>
     <string name="chat_invex_title">Исключения приглашений</string>
-    <string name="chat_text_formatting">Форматирование текста</string>
     <string name="chat_send_message">Отправить сообщение</string>
     <string name="chat_user_list">Список пользователей</string>
     <string name="chat_drag_reorder">Перетащите для изменения порядка</string>
@@ -680,6 +729,10 @@
     <string name="setting_image_previews_desc">Разрешить превью изображений и ссылок YouTube в чате. Ссылки Twitter/X разрешаются через fxtwitter.com - Превью не загружаются автоматически.</string>
     <string name="setting_previews_wifi_only">Только Wi-Fi</string>
     <string name="setting_previews_wifi_only_desc">Загружать превью только при подключении к Wi-Fi, чтобы не тратить мобильные данные.</string>
+    <string name="setting_media_cache">Кэш</string>
+    <string name="setting_media_cache_size">Кэшированные файлы занимают %1$s</string>
+    <string name="setting_media_cache_desc">Превью изображений и файлы видеоплеера. Их размер ограничен, при необходимости они загружаются заново.</string>
+    <string name="setting_media_cache_clear">Очистить кэш</string>
     <string name="theme_system_default">Системный по умолчанию</string>
     <string name="settings_export_backup">Экспортировать резервную копию</string>
     <string name="settings_restore_backup">Восстановить из резервной копии</string>
@@ -1519,7 +1572,7 @@
     <string name="vm_ev_message_deleted">(сообщение удалено %1$s)</string>
     <string name="vm_ev_message_deleted_reason">(сообщение удалено %1$s: %2$s)</string>
     <string name="vm_history_divider">── История чата • Последнее сообщение: %1$s ──</string>
-    <string name="vm_history_gap">── Некоторых более старых сообщений всё ещё нет. Откройте этот разговор снова, чтобы продолжить их загрузку ──</string>
+    <string name="vm_history_gap">Здесь не хватает сообщений. Нажмите, чтобы загрузить их</string>
 
     <!-- IrcViewModel: notifications -->
     <string name="vm_notif_networks">Сети (%1$d): %2$s</string>
@@ -1971,6 +2024,11 @@
     <string name="emoji_objects">Предметы</string>
     <string name="emoji_symbols">Символы</string>
     <string name="emoji_flags">Флаги</string>
+    <string name="composer_tab_emoji">Эмодзи</string>
+    <string name="composer_tab_format">Форматирование</string>
+    <string name="composer_cd_picker">Форматирование, эмодзи и загрузка файлов</string>
+    <string name="chat_fmt_applies_selection">Применяется к выделенному тексту</string>
+    <string name="chat_fmt_applies_next">Применяется к тому, что вы введёте дальше</string>
     <string name="menu_mentions">Упоминания</string>
     <string name="menu_mentions_count">Упоминания (%1$d)</string>
     <string name="mentions_title">Упоминания</string>

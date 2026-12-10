@@ -60,4 +60,15 @@
         <item quantity="one">Caricamento di %1$d file…</item>
         <item quantity="other">Caricamento di %1$d file…</item>
     </plurals>
+
+
+    <!-- Networks list: open channels and unseen mentions on a network. -->
+    <plurals name="networks_channel_count">
+        <item quantity="one">%1$d canale</item>
+        <item quantity="other">%1$d canali</item>
+    </plurals>
+    <plurals name="networks_mentions">
+        <item quantity="one">%1$d menzione</item>
+        <item quantity="other">%1$d menzioni</item>
+    </plurals>
 </resources>

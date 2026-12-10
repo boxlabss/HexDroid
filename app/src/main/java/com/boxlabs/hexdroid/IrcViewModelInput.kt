@@ -147,10 +147,10 @@ internal fun IrcViewModel.startAwayPolling() {
 fun IrcViewModel.clearBuffer(bufferKey: String) {
     chatHistory.forget(bufferKey)
     historyAnchors.remove(bufferKey)
+    historyStalls.remove(bufferKey)
     sessionFirstLive.remove(bufferKey)
-    catchupAnchorMs.remove(bufferKey)
-    catchupCursor.remove(bufferKey)
-    gapMarkers.remove(bufferKey)
+    catchupSince.remove(bufferKey)
+    _state.value.buffers[bufferKey]?.historyGaps?.forEach { historyGaps.remove(it) }
     _state.update { s ->
         val buf = s.buffers[bufferKey] ?: return@update s
         s.copy(buffers = s.buffers + (bufferKey to buf.copy(
@@ -159,7 +159,8 @@ fun IrcViewModel.clearBuffer(bufferKey: String) {
             highlights = 0,
             historyLoading = false,
             historyExhausted = true,
-            historyGapOpen = false,
+            historyGaps = emptySet(),
+            historyGapLoading = null,
         )))
     }
 }

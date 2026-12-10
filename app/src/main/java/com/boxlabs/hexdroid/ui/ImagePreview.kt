@@ -20,7 +20,6 @@ package com.boxlabs.hexdroid.ui
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import androidx.compose.animation.AnimatedContent
@@ -48,11 +47,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -60,15 +61,20 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.TimeUnit
+import kotlin.math.roundToInt
+import com.boxlabs.hexdroid.MediaCache
 import com.boxlabs.hexdroid.R
 
 // Twitter / X
@@ -114,7 +120,11 @@ private fun isPlayableTwitterVideoUrl(url: String?): Boolean {
     }.getOrDefault(false)
 }
 
+/** Looked-up posts, so scrolling back past one doesn't ask fxtwitter again. */
+private val twitterMetaCache = android.util.LruCache<String, TwitterMeta>(64)
+
 private suspend fun fetchTwitterMeta(data: TwitterUrlData, ctx: Context): TwitterMeta? = withContext(Dispatchers.IO) {
+    twitterMetaCache.get(data.tweetId)?.let { return@withContext it }
     runCatching {
         val apiUrl = "https://api.fxtwitter.com/${data.username}/status/${data.tweetId}"
         val request = Request.Builder()
@@ -148,7 +158,7 @@ private suspend fun fetchTwitterMeta(data: TwitterUrlData, ctx: Context): Twitte
 
             null // text-only tweet — nothing to preview
         }
-    }.getOrNull()
+    }.getOrNull()?.also { twitterMetaCache.put(data.tweetId, it) }
 }
 
 // YouTube
@@ -216,27 +226,31 @@ private sealed interface FetchResult {
     data object Error : FetchResult   // network, 404, decode failure, timeout, etc.
 }
 
-// Process-wide HTTP client with explicit timeouts and a 20 MB disk cache, so thumbnails and images
-// aren't re-downloaded when scrolling back. Built lazily for the cache directory.
+// Preview HTTP client: the shared connection pool plus the image disk cache, so images aren't
+// downloaded again when scrolling back.
 @Volatile private var _httpClient: OkHttpClient? = null
 
 private fun httpClient(ctx: Context): OkHttpClient =
     _httpClient ?: synchronized(OkHttpClient::class.java) {
-        _httpClient ?: OkHttpClient.Builder()
+        _httpClient ?: MediaCache.http.newBuilder()
             .connectTimeout(10, TimeUnit.SECONDS)
             .readTimeout(15, TimeUnit.SECONDS)
             .callTimeout(20, TimeUnit.SECONDS)
-            .cache(
-                okhttp3.Cache(
-                    java.io.File(ctx.applicationContext.cacheDir, "image_preview_cache"),
-                    20L * 1024 * 1024  // 20 MB
-                )
-            )
+            .cache(MediaCache.imageDiskCache(ctx))
             .build()
             .also { _httpClient = it }
     }
 
-private suspend fun fetchBitmap(url: String, ctx: Context): FetchResult = withContext(Dispatchers.IO) {
+/** Memory cache key for [url] decoded for a box [boxWidth] wide, rounded up to 64px steps. */
+private fun previewKey(url: String, boxWidth: Int): String = "$url@${(boxWidth + 63) / 64 * 64}"
+
+/**
+ * Fetch [url] and decode it for a preview box [boxWidth] x up to [boxHeight] pixels. A still
+ * image already decoded for that width comes from memory.
+ */
+private suspend fun fetchBitmap(url: String, ctx: Context, boxWidth: Int, boxHeight: Int): FetchResult = withContext(Dispatchers.IO) {
+    MediaCache.preview(previewKey(url, boxWidth))?.let { return@withContext FetchResult.Success(it) }
+
     // Validate the scheme before handing the URL to OkHttp. The Twitter/fxtwitter
     // API returns a thumbnail URL from a third-party service; if that API were ever to return
     // a non-https URL (e.g. file://, http://, or a redirect to a private IP range), we could
@@ -283,25 +297,9 @@ private suspend fun fetchBitmap(url: String, ctx: Context): FetchResult = withCo
                     bitmap = null, rawBytes = bytes, isGif = true
                 )
 
-                // Decode as software ARGB_8888 with premultiplied alpha: a hardware bitmap or a
-                // non-premultiplied one throws when Compose draws it.
-
-                // Downsample to roughly the on-screen size
-                val targetMaxDim = 1600
-                var inSample = 1
-                BitmapFactory.Options().apply { inJustDecodeBounds = true }.also { probe ->
-                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, probe)
-                    val largest = maxOf(probe.outWidth, probe.outHeight)
-                    while (largest > 0 && largest / inSample > targetMaxDim) inSample *= 2
-                }
-
-                    val decodeOpts = BitmapFactory.Options().apply {
-                    inPreferredConfig = Bitmap.Config.ARGB_8888
-                    inPremultiplied = true
-                    inMutable = false
-                    inSampleSize = inSample
-                }
-                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, decodeOpts)?.let {
+                // Decoded at the size it shows, with a tall image cut to the part the box shows.
+                MediaCache.decodeForBox(bytes, boxWidth, boxHeight)?.let {
+                    MediaCache.putPreview(previewKey(url, boxWidth), it)
                     FetchResult.Success(it, rawBytes = null, isGif = false)
                 } ?: FetchResult.Error
             }
@@ -350,6 +348,7 @@ private val previewStateSaver = Saver<PreviewState, String>(
 @Composable
 private fun YouTubePlayer(videoId: String, onClose: () -> Unit) {
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    val lifecycle = lifecycleOwner.lifecycle
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -359,8 +358,9 @@ private fun YouTubePlayer(videoId: String, onClose: () -> Unit) {
     ) {
         AndroidView(
             factory = { ctx ->
+                MediaCache.noteWebViewCreated()
                 com.pierfrancescosoffritti.androidyoutubeplayer.core.player.views.YouTubePlayerView(ctx).apply {
-                    lifecycleOwner.lifecycle.addObserver(this)
+                    lifecycle.addObserver(this)
                     addYouTubePlayerListener(object :
                         com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.AbstractYouTubePlayerListener() {
                         override fun onReady(
@@ -372,7 +372,8 @@ private fun YouTubePlayer(videoId: String, onClose: () -> Unit) {
                 }
             },
             modifier = Modifier.fillMaxSize(),
-            onRelease = { it.release() },
+            // Unregistered so the lifecycle doesn't hold the player and its WebView.
+            onRelease = { lifecycle.removeObserver(it); it.release() },
         )
         IconButton(
             onClick = onClose,
@@ -481,12 +482,12 @@ private fun TwitterVideoPlayer(videoUrl: String, onClose: () -> Unit) {
  */
 
 /**
- * Displays an animated GIF using an [android.widget.ImageView].
- * On API 28+ uses [android.graphics.ImageDecoder] for hardware-accelerated decoding.
- * On API 26/27 falls back to [android.graphics.drawable.AnimationDrawable] via [android.graphics.Movie].
+ * Displays an animated GIF using an [android.widget.ImageView], with frames decoded no wider
+ * than [maxWidth] pixels on API 28+ ([android.graphics.ImageDecoder]). API 26/27 use
+ * [android.graphics.Movie].
  */
 @Composable
-private fun AnimatedGif(bytes: ByteArray, modifier: Modifier = Modifier) {
+private fun AnimatedGif(bytes: ByteArray, maxWidth: Int, modifier: Modifier = Modifier) {
     AndroidView(
         factory = { ctx ->
             android.widget.ImageView(ctx).apply {
@@ -496,7 +497,13 @@ private fun AnimatedGif(bytes: ByteArray, modifier: Modifier = Modifier) {
                         java.nio.ByteBuffer.wrap(bytes)
                     )
                     runCatching {
-                        val drawable = android.graphics.ImageDecoder.decodeDrawable(source)
+                        val drawable = android.graphics.ImageDecoder.decodeDrawable(source) { decoder, info, _ ->
+                            val w = info.size.width
+                            if (maxWidth in 1 until w) {
+                                val h = (info.size.height.toLong() * maxWidth / w).toInt().coerceAtLeast(1)
+                                decoder.setTargetSize(maxWidth, h)
+                            }
+                        }
                         setImageDrawable(drawable)
                         (drawable as? android.graphics.drawable.AnimatedImageDrawable)?.start()
                     }
@@ -514,6 +521,12 @@ private fun AnimatedGif(bytes: ByteArray, modifier: Modifier = Modifier) {
             }
         },
         modifier = modifier,
+        onRelease = { view ->
+            if (android.os.Build.VERSION.SDK_INT >= 28) {
+                (view.drawable as? android.graphics.drawable.AnimatedImageDrawable)?.stop()
+            }
+            view.setImageDrawable(null)
+        },
     )
 }
 
@@ -547,6 +560,10 @@ private class MovieDrawable(private val movie: android.graphics.Movie) : android
     override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
 }
 
+/** Share of the message column a preview box takes, and the tallest it gets. */
+private const val PREVIEW_WIDTH_FRACTION = 0.85f
+private val PREVIEW_MAX_HEIGHT = 240.dp
+
 @Composable
 fun InlinePreview(
     url: String,
@@ -556,6 +573,7 @@ fun InlinePreview(
     if (!previewsEnabled) return
 
     val context = LocalContext.current
+    val density = LocalDensity.current
     val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
 
     val youtubeId   = remember(url) { extractYouTubeId(url) }
@@ -575,6 +593,9 @@ fun InlinePreview(
     var loadRequested by rememberSaveable(url) { mutableStateOf(autoLoad) }
     // Not rememberSaveable: playing state must reset when scrolled away.
     var isPlaying     by remember(url) { mutableStateOf(false) }
+    // Width of the column the preview sits in, from layout. Images are decoded to fit it.
+    val columnWidth = remember { mutableIntStateOf(0) }
+    val boxHeightPx = with(density) { PREVIEW_MAX_HEIGHT.roundToPx() }
 
     LaunchedEffect(url, loadRequested) {
         if (!loadRequested) return@LaunchedEffect
@@ -585,10 +606,11 @@ fun InlinePreview(
         }
 
         state = PreviewState.Loading
+        val boxWidthPx = (snapshotFlow { columnWidth.intValue }.first { it > 0 } * PREVIEW_WIDTH_FRACTION).roundToInt()
 
         when {
             youtubeId != null -> {
-                when (val result = fetchBitmap(youtubeThumbnailUrl(youtubeId), context)) {
+                when (val result = fetchBitmap(youtubeThumbnailUrl(youtubeId), context, boxWidthPx, boxHeightPx)) {
                     is FetchResult.Success -> state = PreviewState.Ready(
                         bitmap = result.bitmap, isYouTube = true, videoId = youtubeId
                     )
@@ -602,7 +624,7 @@ fun InlinePreview(
                     // Text-only tweet or API failure — nothing to show.
                     state = PreviewState.Failed(context.getString(R.string.img_no_media))
                 } else {
-                    when (val result = fetchBitmap(meta.thumbnailUrl, context)) {
+                    when (val result = fetchBitmap(meta.thumbnailUrl, context, boxWidthPx, boxHeightPx)) {
                         is FetchResult.Success -> state = PreviewState.Ready(
                             bitmap = result.bitmap,
                             isTwitterVideo = meta.hasVideo,
@@ -615,7 +637,7 @@ fun InlinePreview(
                 }
             }
             else -> {
-                when (val result = fetchBitmap(url, context)) {
+                when (val result = fetchBitmap(url, context, boxWidthPx, boxHeightPx)) {
                     is FetchResult.Success -> state = PreviewState.Ready(
                         bitmap = result.bitmap,
                         rawBytes = result.rawBytes,
@@ -628,125 +650,128 @@ fun InlinePreview(
         }
     }
 
-    when (val s = state) {
-        is PreviewState.Idle, is PreviewState.Failed -> {
-            androidx.compose.material3.OutlinedButton(
-                onClick = { loadRequested = true },
-                modifier = Modifier.padding(top = 2.dp).focusHighlight(RoundedCornerShape(6.dp)),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                shape = RoundedCornerShape(6.dp),
-            ) {
-                Icon(
-                    imageVector = Icons.Default.PlayCircleOutline,
-                    contentDescription = null,
-                    modifier = Modifier.size(14.dp),
-                )
-                androidx.compose.foundation.layout.Spacer(Modifier.size(4.dp))
-                androidx.compose.material3.Text(
-                    text = when {
-                        s is PreviewState.Failed -> s.message
-                        else -> stringResource(R.string.img_load_preview)
-                    },
-                    style = MaterialTheme.typography.labelSmall,
-                )
-            }
-        }
-
-        is PreviewState.Loading -> {
-            Box(
-                modifier = Modifier
-                    .padding(top = 4.dp)
-                    .fillMaxWidth(0.85f)
-                    .heightIn(min = 48.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant),
-                contentAlignment = Alignment.Center,
-            ) {
-                CircularProgressIndicator(modifier = Modifier.size(28.dp), strokeWidth = 2.dp)
-            }
-        }
-
-        is PreviewState.Ready -> {
-            val hasPlayOverlay = s.isYouTube || s.isTwitterVideo
-            AnimatedContent(
-                targetState    = isPlaying,
-                transitionSpec = { fadeIn() togetherWith fadeOut() },
-                label          = "preview_toggle",
-                modifier       = Modifier.padding(top = 4.dp).fillMaxWidth(0.85f),
-            ) { playing ->
-                if (playing && s.isYouTube) {
-                    YouTubePlayer(
-                        videoId = s.videoId,
-                        onClose = { isPlaying = false },
+    Box(Modifier.fillMaxWidth().onSizeChanged { columnWidth.intValue = it.width }) {
+        when (val s = state) {
+            is PreviewState.Idle, is PreviewState.Failed -> {
+                androidx.compose.material3.OutlinedButton(
+                    onClick = { loadRequested = true },
+                    modifier = Modifier.padding(top = 2.dp).focusHighlight(RoundedCornerShape(6.dp)),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                    shape = RoundedCornerShape(6.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.PlayCircleOutline,
+                        contentDescription = null,
+                        modifier = Modifier.size(14.dp),
                     )
-                } else if (playing && s.isTwitterVideo && s.twitterVideoUrl != null) {
-                    TwitterVideoPlayer(
-                        videoUrl = s.twitterVideoUrl,
-                        onClose = { isPlaying = false },
+                    androidx.compose.foundation.layout.Spacer(Modifier.size(4.dp))
+                    androidx.compose.material3.Text(
+                        text = when {
+                            s is PreviewState.Failed -> s.message
+                            else -> stringResource(R.string.img_load_preview)
+                        },
+                        style = MaterialTheme.typography.labelSmall,
                     )
-                } else {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(max = 240.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(MaterialTheme.colorScheme.surfaceVariant)
-                            .then(when {
-                                s.isYouTube       -> Modifier.focusHighlight().clickable { isPlaying = true }
-                                s.isTwitterVideo  -> Modifier.focusHighlight().clickable {
-                                    // Play inline when we have a trusted video URL; otherwise
-                                    // fall back to opening the tweet in the browser.
-                                    if (s.twitterVideoUrl != null) isPlaying = true
-                                    else runCatching { uriHandler.openUri(s.twitterUrl) }
-                                }
-                                else -> Modifier
-                            }),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        if (s.isGif && s.rawBytes != null) {
-                            AnimatedGif(
-                                bytes = s.rawBytes,
-                                modifier = Modifier.fillMaxWidth().heightIn(max = 240.dp),
-                            )
-                        } else if (s.bitmap != null && !s.bitmap.isRecycled && s.bitmap.width > 0 && s.bitmap.height > 0) {
-                            // A recycled or zero-sized bitmap throws when drawn, so draw nothing in
-                            // that case.
-                            Image(
-                                bitmap             = s.bitmap.asImageBitmap(),
-                                contentDescription = when {
-                                    s.isYouTube      -> stringResource(R.string.img_youtube_thumb)
-                                    s.isTwitterVideo -> stringResource(R.string.img_twitter_video_thumb)
-                                    else             -> stringResource(R.string.img_preview)
-                                },
-                                contentScale = ContentScale.Crop,
-                                modifier     = Modifier.fillMaxWidth().heightIn(max = 240.dp),
-                            )
-                        }
-                        if (hasPlayOverlay) {
-                            Icon(
-                                imageVector        = Icons.Default.PlayCircleOutline,
-                                contentDescription = if (s.isYouTube || s.twitterVideoUrl != null) stringResource(R.string.img_play_video) else stringResource(R.string.img_open_tweet_video),
-                                tint               = Color.White,
-                                modifier           = Modifier
-                                    .size(64.dp)
-                                    .background(Color.Black.copy(alpha = 0.45f), RoundedCornerShape(32.dp)),
-                            )
-                        }
-                        IconButton(
-                            onClick = { state = PreviewState.Idle; loadRequested = false },
+                }
+            }
+
+            is PreviewState.Loading -> {
+                Box(
+                    modifier = Modifier
+                        .padding(top = 4.dp)
+                        .fillMaxWidth(PREVIEW_WIDTH_FRACTION)
+                        .heightIn(min = 48.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CircularProgressIndicator(modifier = Modifier.size(28.dp), strokeWidth = 2.dp)
+                }
+            }
+
+            is PreviewState.Ready -> {
+                val hasPlayOverlay = s.isYouTube || s.isTwitterVideo
+                AnimatedContent(
+                    targetState    = isPlaying,
+                    transitionSpec = { fadeIn() togetherWith fadeOut() },
+                    label          = "preview_toggle",
+                    modifier       = Modifier.padding(top = 4.dp).fillMaxWidth(PREVIEW_WIDTH_FRACTION),
+                ) { playing ->
+                    if (playing && s.isYouTube) {
+                        YouTubePlayer(
+                            videoId = s.videoId,
+                            onClose = { isPlaying = false },
+                        )
+                    } else if (playing && s.isTwitterVideo && s.twitterVideoUrl != null) {
+                        TwitterVideoPlayer(
+                            videoUrl = s.twitterVideoUrl,
+                            onClose = { isPlaying = false },
+                        )
+                    } else {
+                        Box(
                             modifier = Modifier
-                                .align(Alignment.TopEnd)
-                                .padding(4.dp)
-                                .size(28.dp)
-                                .focusHighlight(RoundedCornerShape(14.dp))
-                                .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(14.dp)),
+                                .fillMaxWidth()
+                                .heightIn(max = PREVIEW_MAX_HEIGHT)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(MaterialTheme.colorScheme.surfaceVariant)
+                                .then(when {
+                                    s.isYouTube       -> Modifier.focusHighlight().clickable { isPlaying = true }
+                                    s.isTwitterVideo  -> Modifier.focusHighlight().clickable {
+                                        // Play inline when we have a trusted video URL; otherwise
+                                        // fall back to opening the tweet in the browser.
+                                        if (s.twitterVideoUrl != null) isPlaying = true
+                                        else runCatching { uriHandler.openUri(s.twitterUrl) }
+                                    }
+                                    else -> Modifier
+                                }),
+                            contentAlignment = Alignment.Center,
                         ) {
-                            Icon(
-                                imageVector        = Icons.Default.Close,
-                                contentDescription = stringResource(R.string.img_dismiss_preview),
-                                tint               = Color.White,
-                                modifier           = Modifier.size(14.dp),
-                            )
+                            if (s.isGif && s.rawBytes != null) {
+                                AnimatedGif(
+                                    bytes = s.rawBytes,
+                                    maxWidth = (columnWidth.intValue * PREVIEW_WIDTH_FRACTION).roundToInt(),
+                                    modifier = Modifier.fillMaxWidth().heightIn(max = PREVIEW_MAX_HEIGHT),
+                                )
+                            } else if (s.bitmap != null && !s.bitmap.isRecycled && s.bitmap.width > 0 && s.bitmap.height > 0) {
+                                // A recycled or zero-sized bitmap throws when drawn, so draw nothing in
+                                // that case.
+                                Image(
+                                    bitmap             = s.bitmap.asImageBitmap(),
+                                    contentDescription = when {
+                                        s.isYouTube      -> stringResource(R.string.img_youtube_thumb)
+                                        s.isTwitterVideo -> stringResource(R.string.img_twitter_video_thumb)
+                                        else             -> stringResource(R.string.img_preview)
+                                    },
+                                    contentScale = ContentScale.Crop,
+                                    modifier     = Modifier.fillMaxWidth().heightIn(max = PREVIEW_MAX_HEIGHT),
+                                )
+                            }
+                            if (hasPlayOverlay) {
+                                Icon(
+                                    imageVector        = Icons.Default.PlayCircleOutline,
+                                    contentDescription = if (s.isYouTube || s.twitterVideoUrl != null) stringResource(R.string.img_play_video) else stringResource(R.string.img_open_tweet_video),
+                                    tint               = Color.White,
+                                    modifier           = Modifier
+                                        .size(64.dp)
+                                        .background(Color.Black.copy(alpha = 0.45f), RoundedCornerShape(32.dp)),
+                                )
+                            }
+                            IconButton(
+                                onClick = { state = PreviewState.Idle; loadRequested = false },
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .padding(4.dp)
+                                    .size(28.dp)
+                                    .focusHighlight(RoundedCornerShape(14.dp))
+                                    .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(14.dp)),
+                            ) {
+                                Icon(
+                                    imageVector        = Icons.Default.Close,
+                                    contentDescription = stringResource(R.string.img_dismiss_preview),
+                                    tint               = Color.White,
+                                    modifier           = Modifier.size(14.dp),
+                                )
+                            }
                         }
                     }
                 }

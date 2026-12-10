@@ -29,10 +29,15 @@ internal fun IrcViewModel.isRecentEvent(timeMs: Long): Boolean {
     return timeMs >= (now - 30_000L) && timeMs <= (now + 30_000L)
 }
 
-// History events only affect live state if their timestamp is within 30s of now.
-// Some bouncers mis-tag live messages as history, but those carry a recent @time.
-internal fun IrcViewModel.shouldAffectLiveState(isHistory: Boolean, timeMs: Long?): Boolean =
-    if (!isHistory) true else (timeMs != null && isRecentEvent(timeMs))
+// Whether an event may change member lists. Never for a line inside a CHATHISTORY or playback
+// batch; other history only within 30s of now, since some bouncers mis-tag live messages as
+// history, but those carry a recent @time.
+internal fun IrcViewModel.shouldAffectLiveState(isHistory: Boolean, timeMs: Long?, inReplayBatch: Boolean = false): Boolean =
+    when {
+        inReplayBatch -> false
+        !isHistory -> true
+        else -> timeMs != null && isRecentEvent(timeMs)
+    }
 
 /**
  * Mirror a single nick's away transition into NetConnState.awayNicks (keyed by
@@ -79,6 +84,12 @@ internal fun IrcViewModel.pruneAwayState(netId: String) {
 /** Drop all away flags for a network (used when the away map is bulk-cleared). */
 internal fun IrcViewModel.clearAwayNicksInState(netId: String) {
     setNetConn(netId) { st -> if (st.awayNicks.isEmpty()) st else st.copy(awayNicks = emptySet()) }
+}
+
+/** Our current nick on [netId]. */
+internal fun IrcViewModel.ownNickOn(netId: String): String {
+    val st = _state.value
+    return st.connections[netId]?.myNick ?: runtimes[netId]?.myNick ?: st.myNick
 }
 
 /**
@@ -400,6 +411,17 @@ internal fun IrcViewModel.moveNickAcrossChannels(netId: String, oldNick: String,
 
 
     // Connection notifications
+
+/**
+ * A metadata avatar [value] as the https URL to fetch: an http URL is asked for over https
+ * instead, and anything else is refused.
+ */
+internal fun avatarUrlOf(value: String?): String? = when {
+    value == null -> null
+    value.startsWith("https://", ignoreCase = true) -> "https://" + value.substring(8)
+    value.startsWith("http://", ignoreCase = true) -> "https://" + value.substring(7)
+    else -> null
+}?.takeIf { it.length > 8 }
 
 /**
  * Clean a draft/metadata-2 value for display: strip control characters (including formatting

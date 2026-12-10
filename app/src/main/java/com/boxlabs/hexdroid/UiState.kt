@@ -24,7 +24,7 @@ import com.boxlabs.hexdroid.data.NetworkProfile
 import com.boxlabs.hexdroid.data.ThemeMode
 import kotlinx.collections.immutable.PersistentList
 
-enum class AppScreen { CHAT, LIST, SETTINGS, NETWORKS, NETWORK_EDIT, TRANSFERS, ABOUT, IGNORE, SCRIPTS, DCC_TRUSTED, MENTIONS }
+enum class AppScreen { CHAT, LIST, SETTINGS, NETWORKS, NETWORK_EDIT, TRANSFERS, ABOUT, IGNORE, SCRIPTS, DCC_TRUSTED, MENTIONS, DISCOVER }
 
 /**
  * UI-level message model. [id] must be unique within a buffer: it is the LazyColumn key, and
@@ -139,11 +139,11 @@ data class UiBuffer(
      */
     val historyExhausted: Boolean = false,
 
-    /**
-     * True when a catch-up stopped with messages still missing between what this buffer
-     * holds and the live conversation. Resumed the next time the buffer is opened.
-     */
-    val historyGapOpen: Boolean = false,
+    /** Ids of the lines marking messages missing from this buffer, each filled when scrolled to. */
+    val historyGaps: Set<Long> = emptySet(),
+
+    /** The gap marker whose missing messages are being fetched, if any. */
+    val historyGapLoading: Long? = null,
 ) {
     /** The buffer's messages, oldest first. */
     val messages: PersistentList<UiMessage> get() = log.messages

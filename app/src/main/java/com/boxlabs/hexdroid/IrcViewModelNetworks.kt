@@ -26,12 +26,10 @@ import android.opengl.GLES20
 import android.os.Build
 import android.os.StatFs
 import android.os.SystemClock
-import androidx.lifecycle.viewModelScope
 import com.boxlabs.hexdroid.BuildConfig
 import com.boxlabs.hexdroid.IrcViewModel.Companion.MAX_DEBUG_ERRORS
 import com.boxlabs.hexdroid.IrcViewModel.DebugError
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Locale
@@ -40,30 +38,6 @@ internal fun IrcViewModel.syncActiveNetworkSummary(st: UiState): UiState {
     val id = st.activeNetworkId ?: return st.copy(connected = false, connecting = false, status = appContext.getString(R.string.vm_status_disconnected), myNick = "me")
     val conn = st.connections[id] ?: NetConnState()
     return st.copy(connected = conn.connected, connecting = conn.connecting, status = conn.status, myNick = conn.myNick)
-}
-
-// Network
-
-/**
- * Update the nick (and altNick) on all default server profiles that still have
- * the factory-default "HexDroidUser" / "HexDroid" nick. Called from the welcome screen
- * so the user's chosen nickname is applied everywhere before they even connect.
- */
-fun IrcViewModel.updateAllDefaultNetworkNicks(nick: String) {
-    viewModelScope.launch {
-        val st = _state.value
-        val defaultNicks = setOf("HexDroidUser", "HexDroid", "HexDroidUser_")
-        for (net in st.networks) {
-            if (net.nick in defaultNicks) {
-                val updated = net.copy(
-                    nick = nick,
-                    altNick = "${nick}_",
-                    username = nick.lowercase()
-                )
-                repo.upsertNetwork(updated)
-            }
-        }
-    }
 }
 
 internal suspend fun IrcViewModel.logsToast(res: Int) = withContext(Dispatchers.Main) {

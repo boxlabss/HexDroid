@@ -220,6 +220,8 @@ class IrcViewModel(
         const val MAX_PENDING_REACTIONS = 32
         /** Largest backwards step [settleLogOrder] will correct. */
         const val LOG_REORDER_WINDOW_MS = 60_000L
+        /** Status line written to a log where messages are missing, read back as a gap marker. */
+        const val LOG_GAP_LINE = "*** History gap: messages missing here"
         /** How long after our own join a notice counts as that channel's entry notice. */
         const val ENTRY_NOTICE_WINDOW_MS = 15_000L
         /** How long a declined script file pick keeps refusing requests the user did not start. */
@@ -1435,20 +1437,6 @@ class IrcViewModel(
             // The same profile a fresh install starts with.
             val n = repo.defaultNetworks().firstOrNull { it.id == "AfterNET" } ?: return@launch
             repo.upsertNetwork(n)
-        }
-    }
-
-    /**
-     * Called from the WelcomeScreen to persist the chosen language and nick, mark welcome as done,
-     * and apply the nick to all default network profiles.
-     */
-    fun completeWelcome(languageCode: String, nick: String) {
-        updateAllDefaultNetworkNicks(nick)
-        updateSettings {
-            copy(
-                welcomeCompleted = true,
-                appLanguage = languageCode
-            )
         }
     }
 
@@ -2851,18 +2839,20 @@ fun startAddNetwork() {
     /** Buffers whose replay batch ended while its lines were still held. */
     internal val dividerAfterFlush: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
 
-    /**
-     * Oldest message of the last page each buffer received, anchoring the next request. The spec
-     * pages from the previous reply, not from the screen: a page that deduplicated to nothing
-     * leaves the buffer unchanged, and anchoring on it would repeat the request forever.
-     */
-    internal val historyAnchors: MutableMap<String, UiMessage> =
+    /** Where the last older page for each buffer began on the wire; the next request pages from it. */
+    internal val historyAnchors: MutableMap<String, HistoryAnchor> =
         java.util.concurrent.ConcurrentHashMap()
 
+    /** Consecutive pages per buffer that reached no further back than they were asked from. */
+    internal val historyStalls: MutableMap<String, Int> = java.util.concurrent.ConcurrentHashMap()
+
+    /** Buffers opened most recently, oldest first. They keep scrollback held beyond the cap. */
+    internal val recentlyViewed = ArrayDeque<String>()
+
     /**
-     * Oldest message each buffer saw arrive live this session, which is the far end of any
-     * gap a catch-up has to fill. Dropped with the rest of a network's history state on
-     * registration, since it describes the connection that ended.
+     * Oldest message each buffer saw arrive live this session; a catch-up fetches the page
+     * before it. Dropped with the rest of a network's history state on registration, since it
+     * describes the connection that ended.
      */
     internal val sessionFirstLive: MutableMap<String, UiMessage> =
         java.util.concurrent.ConcurrentHashMap()
@@ -2885,22 +2875,18 @@ fun startAddNetwork() {
         val rt = runtimes[netId] ?: return
         if (!rt.client.supportsChatHistory()) return
 
-        // Anchor on the oldest message of the previous page where there was one, otherwise
-        // on the oldest the buffer holds. System lines are generated locally, so their
-        // timestamps and absent msgids mean nothing to the server.
-        //
-        // A server that takes no timestamp selector can only be anchored on a message it
-        // sent, so lines read back from the log files are no use. With none to anchor on the
-        // request below falls through to LATEST, whose reply carries msgids to page from.
+        // Pages from where the previous page began, else the oldest line from the server.
+        // Without a usable anchor the request falls through to LATEST.
         val needsMsgId = !rt.client.acceptsHistoryTimestamps()
         val usable = { m: UiMessage -> m.from != null && (!needsMsgId || m.msgId != null) }
-        val oldest = historyAnchors[key]?.takeIf(usable) ?: buf.messages.firstOrNull(usable)
+        val oldest = historyAnchors[key]?.takeIf { !needsMsgId || it.msgId != null }
+            ?: buf.messages.firstOrNull(usable)?.let { HistoryAnchor.of(it) }
         val anchorTs = oldest?.let {
             runCatching { ChatHistoryController.anchorTimestamp(it.timeMs) }.getOrNull()
         }
 
         // Before sending: the send suspends and a reply can arrive before it resumes.
-        if (!chatHistory.begin(key, BackfillKind.OLDER)) return
+        if (!chatHistory.begin(key, BackfillKind.OLDER, oldest)) return
         setHistoryFlags(key, loading = true, exhausted = false)
 
         viewModelScope.launch {
@@ -3000,8 +2986,11 @@ fun startAddNetwork() {
         return runtimes[netId]?.client?.supportsChatHistory() == true
     }
 
-    /** Where each buffer's catch-up has reached, for the next page and for resuming a gap. */
-    internal val catchupCursor: MutableMap<String, UiMessage> = java.util.concurrent.ConcurrentHashMap()
+    /** How far back each buffer's catch-up page has to reach: what it held from before. */
+    internal val catchupSince: MutableMap<String, HistoryAnchor> = java.util.concurrent.ConcurrentHashMap()
+
+    /** Each open history gap, by the id of the line marking it. */
+    internal val historyGaps: MutableMap<Long, HistoryGap> = java.util.concurrent.ConcurrentHashMap()
 
     /** The first message id of each network's current connection. */
     internal val historySessionStartId: MutableMap<String, Long> = java.util.concurrent.ConcurrentHashMap()
@@ -3012,8 +3001,8 @@ fun startAddNetwork() {
     /** When we last left each channel this session, by the server's clock where given. */
     internal val leftChannelAtMs: MutableMap<String, Long> = java.util.concurrent.ConcurrentHashMap()
 
-    /** Channels whose join catch-up waits for their saved log, with the page size to use. */
-    internal val pendingJoinCatchups: MutableMap<String, Int> = java.util.concurrent.ConcurrentHashMap()
+    /** Buffers whose catch-up waits for their saved log, with the page size to use. */
+    internal val pendingCatchups: MutableMap<String, Int> = java.util.concurrent.ConcurrentHashMap()
 
     /** Log writes run here one at a time, so lines reach each file in the order they arrived. */
     internal val logLane = kotlinx.coroutines.Dispatchers.IO.limitedParallelism(1)
@@ -3024,11 +3013,6 @@ fun startAddNetwork() {
     /** Channels from an irc:// link to join once each network has registered. */
     internal val pendingUriJoins: MutableMap<String, List<AutoJoinChannel>> = java.util.concurrent.ConcurrentHashMap()
 
-    /** Where each buffer's last catch-up request was anchored, to tell progress from a loop. */
-    internal val catchupAnchorMs: MutableMap<String, Long> = java.util.concurrent.ConcurrentHashMap()
-
-    /** The line marking each buffer's unfilled gap, so it can be taken out again. */
-    internal val gapMarkers: MutableMap<String, Long> = java.util.concurrent.ConcurrentHashMap()
 
     /**
      * Unsent composer text per buffer. Delegated to [DraftStore] rather than held as

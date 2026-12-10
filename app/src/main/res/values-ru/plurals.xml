@@ -90,4 +90,19 @@
         <item quantity="many">Загрузка %1$d файлов…</item>
         <item quantity="other">Загрузка %1$d файла…</item>
     </plurals>
+
+
+    <!-- Networks list: open channels and unseen mentions on a network. -->
+    <plurals name="networks_channel_count">
+        <item quantity="one">%1$d канал</item>
+        <item quantity="few">%1$d канала</item>
+        <item quantity="many">%1$d каналов</item>
+        <item quantity="other">%1$d канала</item>
+    </plurals>
+    <plurals name="networks_mentions">
+        <item quantity="one">%1$d упоминание</item>
+        <item quantity="few">%1$d упоминания</item>
+        <item quantity="many">%1$d упоминаний</item>
+        <item quantity="other">%1$d упоминания</item>
+    </plurals>
 </resources>

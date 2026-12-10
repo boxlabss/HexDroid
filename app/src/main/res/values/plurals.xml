@@ -79,4 +79,15 @@
         <item quantity="one">Uploading %1$d file…</item>
         <item quantity="other">Uploading %1$d files…</item>
     </plurals>
+
+
+    <!-- Networks list: open channels and unseen mentions on a network. -->
+    <plurals name="networks_channel_count">
+        <item quantity="one">%1$d channel</item>
+        <item quantity="other">%1$d channels</item>
+    </plurals>
+    <plurals name="networks_mentions">
+        <item quantity="one">%1$d mention</item>
+        <item quantity="other">%1$d mentions</item>
+    </plurals>
 </resources>

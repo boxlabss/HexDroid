@@ -12,6 +12,41 @@
     <string name="welcome_nick_error_empty">A becenév nem hiányozhat</string>
     <string name="welcome_nick_error_invalid">A becenév érvénytelen karaktereket tartalmaz</string>
     <string name="welcome_nick_error_long">A becenév legfeljebb 16 karakterből állhat</string>
+    <string name="setup_step">%1$d. lépés / %2$d</string>
+    <string name="setup_topics_title">Mi érdekel?</string>
+    <string name="setup_topics_subtitle">Válassz néhány témát, és csatornákat ajánlunk, amelyekhez csatlakozhatsz.</string>
+    <string name="setup_topics_loading">Javaslatok betöltése…</string>
+    <string name="setup_topics_unavailable">A javaslatok most nem tölthetők be. Ezt a lépést kihagyhatod, és később a Hálózatok résznél kereshetsz csatornákat.</string>
+    <string name="setup_channels_title">Javasolt csatornák</string>
+    <string name="setup_channels_subtitle">Jelöld be azokat a csatornákat, amelyekhez csatlakozni szeretnél. Bármelyikből később kiléphetsz.</string>
+    <string name="setup_channel_users">Felhasználók: %1$s</string>
+    <string name="setup_topic_show_all">Mind a(z) %1$d megjelenítése</string>
+    <string name="setup_finish">Befejezés</string>
+    <string name="setup_finish_count">Befejezés (%1$d kiválasztva)</string>
+    <string name="discover_title">Csatornák keresése</string>
+    <string name="discover_join_count">Csatlakozás (%1$d)</string>
+    <string name="discover_search_hint">Csatorna keresése</string>
+    <string name="discover_search_clear">Keresés törlése</string>
+    <string name="discover_searching">Keresés…</string>
+    <string name="discover_no_results">Nincs ilyen csatorna. Próbálj másik szót.</string>
+    <string name="discover_search_failed">A keresés most nem érhető el.</string>
+    <string name="discover_load_more">Továbbiak betöltése</string>
+    <string name="discover_results_count">Találatok: %1$s</string>
+    <string name="discover_added">Hozzáadva</string>
+    <string name="topic_chat">Beszélgetés és lazulás</string>
+    <string name="topic_linux">Linux</string>
+    <string name="topic_programming">Programozás</string>
+    <string name="topic_gaming">Játékok</string>
+    <string name="topic_music">Zene és rádió</string>
+    <string name="topic_anime">Anime és manga</string>
+    <string name="topic_retro">Retro számítástechnika</string>
+    <string name="topic_security">Biztonság és adatvédelem</string>
+    <string name="topic_science">Tudomány és űr</string>
+    <string name="topic_sports">Sport</string>
+    <string name="topic_movies">Filmek és sorozatok</string>
+    <string name="topic_books">Könyvek és írás</string>
+    <string name="topic_news">Hírek</string>
+    <string name="topic_help">IRC-súgó</string>
 
     <!-- Common / Navigation -->
     <string name="back">Vissza</string>
@@ -216,7 +251,7 @@
 
     <!-- Network screens -->
     <string name="networks_title">Hálózatok</string>
-    <string name="networks_connect">Kspcsolódás</string>
+    <string name="networks_connect">Kapcsolódás</string>
     <string name="networks_disconnect">Lecsatlakozás</string>
     <string name="networks_edit">Szerkeszt</string>
     <string name="networks_add">Hálózat hozzáadás</string>
@@ -453,6 +488,21 @@
     <string name="networks_move_up">Mozgatás fel</string>
     <string name="networks_move_down">Mozgatás le</string>
     <string name="networks_empty_detail">Válassz hálózatot a részletek megtekintéséhez</string>
+    <string name="networks_open">Megnyitás</string>
+    <string name="networks_summary">%2$d hálózatból %1$d csatlakozva</string>
+    <string name="networks_section_favourites">Kedvencek</string>
+    <string name="networks_section_other">További hálózatok</string>
+    <string name="networks_search">Hálózatok keresése</string>
+    <string name="networks_search_empty">Nincs egyező hálózat</string>
+    <string name="networks_info_server">Szerver</string>
+    <string name="networks_info_security">Biztonság</string>
+    <string name="networks_info_tls">Titkosított (TLS)</string>
+    <string name="networks_info_plaintext">Nem titkosított</string>
+    <string name="networks_info_account">Fiók</string>
+    <string name="networks_info_lag">Késleltetés</string>
+    <string name="networks_info_lag_ms">%1$d ms</string>
+    <string name="networks_info_proxy">Proxy</string>
+    <string name="networks_info_bouncer">Bouncer</string>
 
     <!-- Channel / List screen -->
     <string name="list_channels_title">Csatornák</string>
@@ -469,7 +519,6 @@
     <string name="chat_quiets_title">Némítások</string>
     <string name="chat_except_title">Kivétel</string>
     <string name="chat_invex_title">Meghívás-mentesség</string>
-    <string name="chat_text_formatting">Szövegformázás</string>
     <string name="chat_send_message">Üzenetküldés</string>
     <string name="chat_user_list">Felhasználólista</string>
     <string name="chat_drag_reorder">Húzd az átrendezéshez</string>
@@ -680,6 +729,10 @@
     <string name="setting_image_previews_desc">Csevegésben közzétett kép és YouTube link előnézet engedélyezése. A Twitter/X linkek feloldása fxtwitter.com-on keresztül történik - Az előnézet nem automatikus.</string>
     <string name="setting_previews_wifi_only">Csak Wi-Fi</string>
     <string name="setting_previews_wifi_only_desc">Előnézet betöltése kizárólag Wi-Fi kapcsolat esetén, elkerülve mobil adat felhasználását.</string>
+    <string name="setting_media_cache">Gyorsítótár</string>
+    <string name="setting_media_cache_size">A gyorsítótárazott fájlok %1$s helyet foglalnak</string>
+    <string name="setting_media_cache_desc">Képelőnézetek és a videólejátszó fájljai. A méretük korlátozott, és szükség esetén újra letöltődnek.</string>
+    <string name="setting_media_cache_clear">Gyorsítótár törlése</string>
     <string name="theme_system_default">Rendszer alapértelmezés</string>
     <string name="settings_export_backup">Mentés exportálása</string>
     <string name="settings_restore_backup">Mentés visszaállítása</string>
@@ -1519,7 +1572,7 @@
     <string name="vm_ev_message_deleted">(az üzenetet törölte: %1$s)</string>
     <string name="vm_ev_message_deleted_reason">(az üzenetet törölte: %1$s: %2$s)</string>
     <string name="vm_history_divider">── Csevegési előzmények • Utolsó üzenet: %1$s ──</string>
-    <string name="vm_history_gap">── Néhány régebbi üzenet még hiányzik. Nyisd meg újra ezt a beszélgetést a betöltésük folytatásához ──</string>
+    <string name="vm_history_gap">Itt üzenetek hiányoznak. Koppints a betöltésükhöz</string>
 
     <!-- IrcViewModel: notifications -->
     <string name="vm_notif_networks">%1$d hálózat: %2$s</string>
@@ -1971,6 +2024,11 @@
     <string name="emoji_objects">Tárgyak</string>
     <string name="emoji_symbols">Szimbólumok</string>
     <string name="emoji_flags">Zászlók</string>
+    <string name="composer_tab_emoji">Emoji</string>
+    <string name="composer_tab_format">Formázás</string>
+    <string name="composer_cd_picker">Formázás, emoji és feltöltés</string>
+    <string name="chat_fmt_applies_selection">A kijelölt szövegre vonatkozik</string>
+    <string name="chat_fmt_applies_next">A következőként beírt szövegre vonatkozik</string>
     <string name="menu_mentions">Említések</string>
     <string name="menu_mentions_count">Említések (%1$d)</string>
     <string name="mentions_title">Említések</string>

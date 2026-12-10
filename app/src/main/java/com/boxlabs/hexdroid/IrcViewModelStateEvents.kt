@@ -251,14 +251,13 @@ internal fun IrcViewModel.handleStateEvent(netId: String, ev: IrcEvent) {
             // than left for its watchdog. INVALID_TARGET means this buffer cannot be
             // queried at all, so the control is retired; the other codes may be
             // transient or specific to the selector used, and stay retryable.
-            // A label names the request outright. Without a match, a backfill that went out
-            // under a different label is not a candidate.
-            val failed = ev.label?.let { chatHistory.failedRequest(it) }
-            val key = when (failed) {
+            val targetKey = ev.target?.let { resolveBufferKey(netId, it) }
+            val key = when (val failed = chatHistory.failedRequest(ev.label, targetKey)) {
                 is FailedHistoryRequest.Backfill -> failed.bufferKey
                 FailedHistoryRequest.Catchup -> null
-                else -> ev.target?.let { resolveBufferKey(netId, it) }
-                    ?: chatHistory.soleOutstanding(netId, unlabelledOnly = ev.label != null)
+                FailedHistoryRequest.Unknown -> if (targetKey == null) {
+                    chatHistory.soleOutstanding(netId, unlabelledOnly = ev.label != null)
+                } else null
             }
             if (key != null) {
                 chatHistory.finish(key, BackfillOutcome.ABANDONED)
@@ -281,7 +280,7 @@ internal fun IrcViewModel.handleStateEvent(netId: String, ev: IrcEvent) {
 
         is IrcEvent.HistoryBatchEnd -> {
             val key = resolveBufferKey(netId, ev.target)
-            chatHistory.onBatchClose(key, ev.label, ev.lines)
+            chatHistory.onBatchClose(key, ev.label, ev.lines, ev.oldest)
             // A replay that nothing followed still gets its boundary drawn. When this
             // batch was a backfill the merge does it instead, so nothing is pending here.
             // Lines still held for the saved log are not in the buffer yet, so the
@@ -297,7 +296,7 @@ internal fun IrcViewModel.handleStateEvent(netId: String, ev: IrcEvent) {
         is IrcEvent.JoinHistoryWanted -> {
             val chanKey = resolveBufferKey(netId, ev.channel)
             ensureBuffer(chanKey)
-            requestJoinCatchup(netId, chanKey, ev.channel, ev.limit)
+            requestCatchupAfterLog(netId, chanKey, ev.channel, ev.limit)
         }
 
         is IrcEvent.HistoryTarget -> {
@@ -305,7 +304,11 @@ internal fun IrcViewModel.handleStateEvent(netId: String, ev: IrcEvent) {
             if (isChannelOnNet(netId, ev.target)) return
             val targetKey = resolveBufferKey(netId, ev.target)
             ensureBuffer(targetKey)
-            requestHistoryCatchup(netId, targetKey, ev.target)
+            requestCatchupAfterLog(
+                netId, targetKey, ev.target,
+                limit = ChatHistoryController.PAGE_SIZE,
+                maxSlots = ChatHistoryController.MAX_CATCHUP_TARGETS,
+            )
         }
 
         is IrcEvent.OutgoingEcho -> {
@@ -480,8 +483,10 @@ internal fun IrcViewModel.handleStateEvent(netId: String, ev: IrcEvent) {
             }
             // draft/metadata-2. Only the keys this client actually renders are
             // stored: an unbounded key-value store per nick would grow without
-            // limit on a busy network, and nothing else reads it.
-            val mdKey = ev.target.trim().lowercase()
+            // limit on a busy network, and nothing else reads it. A target of "*"
+            // is us, as in the reply to our own METADATA * SET.
+            val rawTarget = ev.target.trim()
+            val mdKey = (if (rawTarget == "*") ownNickOn(netId) else rawTarget).lowercase()
             if (mdKey.isNotEmpty()) {
                 when (ev.key) {
                     "display-name" -> setNetConn(netId) { st ->
@@ -491,10 +496,9 @@ internal fun IrcViewModel.handleStateEvent(netId: String, ev: IrcEvent) {
                             else st.displayNames + (mdKey to clean))
                     }
                     "avatar" -> setNetConn(netId) { st ->
-                        // Only https URLs are retained; the renderer additionally
+                        // Kept as https, an http URL upgraded; the renderer additionally
                         // gates on the image-previews opt-in and an unproxied profile.
-                        val url = sanitizeMetadataValue(ev.value, maxLen = 512)
-                            ?.takeIf { it.startsWith("https://") }
+                        val url = avatarUrlOf(sanitizeMetadataValue(ev.value, maxLen = 512))
                         st.copy(avatarUrls =
                             if (url == null) st.avatarUrls - mdKey
                             else st.avatarUrls + (mdKey to url))

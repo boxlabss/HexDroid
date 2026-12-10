@@ -46,4 +46,13 @@
     <plurals name="share_uploading">
         <item quantity="other">파일 %1$d개 업로드 중…</item>
     </plurals>
+
+
+    <!-- Networks list: open channels and unseen mentions on a network. -->
+    <plurals name="networks_channel_count">
+        <item quantity="other">채널 %1$d개</item>
+    </plurals>
+    <plurals name="networks_mentions">
+        <item quantity="other">멘션 %1$d개</item>
+    </plurals>
 </resources>

@@ -513,12 +513,9 @@ internal suspend fun IrcClient.handleMessageCommand(
                     ?: msg.trailing?.takeIf { isChannelName(it) }
                     ?: return
 
-                // Suppress JOIN events that are part of a netjoin batch - emit one collapsed line instead.
-                val batchId = msg.tags["batch"]
-                if (batchId != null && openNetsplitBatches[batchId] == "netjoin") {
-                    netsplitBuffer.getOrPut(batchId) { mutableListOf() }.add(msg)
-                    return
-                }
+                // A netjoin's JOINs are counted for one summary line when its batch closes.
+                val netjoinBatch = msg.tags["batch"]?.takeIf { openNetsplitBatches[it] == "netjoin" }
+                netjoinBatch?.let { netsplitBuffer.getOrPut(it) { mutableListOf() }.add(msg) }
 
                 // JOIN may include a comma-separated list (JOIN #a,#b). Emit one event per channel.
                 val chans = chanRaw
@@ -554,6 +551,8 @@ internal suspend fun IrcClient.handleMessageCommand(
                             account = extAccount,
                             realname = extRealname,
                             key = joinKey,
+                            inReplayBatch = isReplayedLine(msg.tags),
+                            collapsed = netjoinBatch != null,
                         )
                     )
                     if (nickEquals(nick, currentNick) && !chanHist) {
@@ -658,7 +657,8 @@ internal suspend fun IrcClient.handleMessageCommand(
                             userHost = userHost,
                             reason = reason,
                             timeMs = serverTimeMs,
-                            isHistory = chanHist
+                            isHistory = chanHist,
+                            inReplayBatch = isReplayedLine(msg.tags),
                         )
                     )
                     if (nickEquals(nick, currentNick) && !chanHist) {
@@ -688,7 +688,8 @@ internal suspend fun IrcClient.handleMessageCommand(
                         byHost = kickerHost,
                         reason = reason,
                         timeMs = serverTimeMs,
-                        isHistory = chanHist
+                        isHistory = chanHist,
+                        inReplayBatch = isReplayedLine(msg.tags),
                     )
                 )
                 if (nickEquals(victim, currentNick) && !chanHist) {
@@ -699,16 +700,24 @@ internal suspend fun IrcClient.handleMessageCommand(
 
             "QUIT" -> {
                 val nick = msg.prefixNick() ?: return
-                // Suppress QUIT events that are part of a netsplit batch - emit one collapsed line instead.
-                val batchId = msg.tags["batch"]
-                if (batchId != null && openNetsplitBatches[batchId] == "netsplit") {
-                    netsplitBuffer.getOrPut(batchId) { mutableListOf() }.add(msg)
-                    return
-                }
+                // A netsplit's QUITs are counted for one summary line when its batch closes.
+                val netsplitBatch = msg.tags["batch"]?.takeIf { openNetsplitBatches[it] == "netsplit" }
+                netsplitBatch?.let { netsplitBuffer.getOrPut(it) { mutableListOf() }.add(msg) }
                 val userHost = msg.prefix?.substringAfter('!', missingDelimiterValue = "")
                     ?.takeIf { it.isNotBlank() }
                 val reason = msg.trailing ?: msg.params.getOrNull(0)
-                send(IrcEvent.Quit(nick = nick, userHost = userHost, reason = reason, timeMs = serverTimeMs, isHistory = playbackHistory, historyChannel = playbackChannelFor(msg.tags)))
+                send(
+                    IrcEvent.Quit(
+                        nick = nick,
+                        userHost = userHost,
+                        reason = reason,
+                        timeMs = serverTimeMs,
+                        isHistory = playbackHistory,
+                        historyChannel = playbackChannelFor(msg.tags),
+                        inReplayBatch = isReplayedLine(msg.tags),
+                        collapsed = netsplitBatch != null,
+                    )
+                )
             }
 
             "WALLOPS", "GLOBOPS", "LOCOPS", "OPERWALL", "SNOTICE" -> {

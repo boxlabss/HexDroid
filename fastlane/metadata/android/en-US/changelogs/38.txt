@@ -1,0 +1,16 @@
+New:
+- Find channels by topic, in setup or any time
+- Channel and PM avatars in the conversation list
+- One button for formatting, emoji and uploads
+- Set channel avatars where servers allow
+- Clear the cache in Settings > Media
+
+Improved:
+- Redesigned Networks screen and channel tools
+- Catch-up after time away starts with the newest messages
+- Less memory and storage, smaller app
+
+Fixed:
+- Loading older messages stopping or skipping
+- Member lists after netsplits
+- Avatars that never loaded

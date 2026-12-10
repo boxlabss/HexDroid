@@ -22,6 +22,7 @@ import android.app.LocaleManager
 import android.content.Context
 import android.os.Build
 import android.os.LocaleList
+import androidx.activity.compose.BackHandler
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -35,15 +36,22 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
 import com.boxlabs.hexdroid.R
+import com.boxlabs.hexdroid.data.ChannelDirectoryStore
+import com.boxlabs.hexdroid.data.ChannelPick
+import com.boxlabs.hexdroid.data.DirectoryState
+import com.boxlabs.hexdroid.data.NetworkProfile
 import java.util.Locale
 
 /**
@@ -80,35 +88,40 @@ val SUPPORTED_LANGUAGES = listOf(
 private val NICK_REGEX = Regex("^[A-Za-z_\\\\\\[\\]{}^`|][A-Za-z0-9_\\\\\\[\\]{}^`|\\-]{0,15}$")
 
 /**
- * Welcome / setup screen displayed before the intro tour on first launch.
- *
- * Lets the user pick a display language and set their IRC nickname, which is then applied
- * to all default server profiles.
+ * First-run setup: language and nickname, then topics and suggested channels from netsplit.de.
+ * Shown before the intro tour. Skipping the topics leaves the default profiles as they are.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WelcomeScreen(
-    onContinue: (languageCode: String, nick: String) -> Unit,
+    networks: List<NetworkProfile>,
+    onContinue: (languageCode: String, nick: String, picks: List<ChannelPick>) -> Unit,
 ) {
     val context = LocalContext.current
 
-    // Detect the device's current locale to pre-select.
     val deviceLang = remember {
         val tag = Locale.getDefault().language
         SUPPORTED_LANGUAGES.firstOrNull { it.code == tag }?.code ?: "en"
     }
 
-    var selectedLang by remember { mutableStateOf(deviceLang) }
-    var nick by remember { mutableStateOf("") }
-    var nickError by remember { mutableStateOf<String?>(null) }
+    var step by rememberSaveable { mutableStateOf(SetupStep.LANGUAGE) }
+    var selectedLang by rememberSaveable { mutableStateOf(deviceLang) }
+    var nick by rememberSaveable { mutableStateOf("") }
+    var nickError by rememberSaveable { mutableStateOf<String?>(null) }
+    var topics by rememberSaveable { mutableStateOf(listOf<String>()) }
+    var picked by rememberSaveable { mutableStateOf(listOf<String>()) }
     var showContent by remember { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) { showContent = true }
+    val dirState by ChannelDirectoryStore.state.collectAsState()
+    val dir = (dirState as? DirectoryState.Ready)?.directory
+    val picks = dir?.picksFor(topics, picked).orEmpty()
 
-    val selectedName = remember(selectedLang) {
-        SUPPORTED_LANGUAGES.firstOrNull { it.code == selectedLang }?.nativeName ?: "English"
+    LaunchedEffect(Unit) { showContent = true }
+    LaunchedEffect(step) {
+        if (step != SetupStep.LANGUAGE) ChannelDirectoryStore.request(context)
     }
-    var langMenu by remember { mutableStateOf(false) }
+    BackHandler(enabled = step != SetupStep.LANGUAGE) {
+        step = if (step == SetupStep.CHANNELS) SetupStep.TOPICS else SetupStep.LANGUAGE
+    }
 
     Box(
         modifier = Modifier
@@ -122,151 +135,219 @@ fun WelcomeScreen(
             enter = fadeIn() + slideInVertically { it / 4 }
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
-
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Spacer(Modifier.height(48.dp))
-
-                    Text(
-                        text = stringResource(R.string.welcome_title),
-                        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                        textAlign = TextAlign.Center
+                if (step == SetupStep.LANGUAGE) {
+                    LanguageAndNickPage(
+                        selectedLang = selectedLang,
+                        onSelectLang = { selectedLang = it },
+                        nick = nick,
+                        onNickChange = { nick = it; nickError = null },
+                        nickError = nickError,
+                        onContinue = {
+                            val trimmed = nick.trim()
+                            nickError = when {
+                                trimmed.isEmpty() -> context.getString(R.string.welcome_nick_error_empty)
+                                trimmed.length > 16 -> context.getString(R.string.welcome_nick_error_long)
+                                !NICK_REGEX.matches(trimmed) -> context.getString(R.string.welcome_nick_error_invalid)
+                                else -> null
+                            }
+                            if (nickError == null) {
+                                nick = trimmed
+                                step = SetupStep.TOPICS
+                                applyLocale(context, selectedLang)
+                            }
+                        },
                     )
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        text = stringResource(R.string.welcome_subtitle),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center
-                    )
-
-                    Spacer(Modifier.height(32.dp))
-
-                    Text(
-                        text = stringResource(R.string.welcome_language_label),
-                        style = MaterialTheme.typography.titleSmall,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Spacer(Modifier.height(8.dp))
-
-                    // A menu rather than an inline list
-                    ExposedDropdownMenuBox(
-                        expanded = langMenu,
-                        onExpandedChange = { langMenu = !langMenu },
+                } else {
+                    val stepNumber = if (step == SetupStep.TOPICS) 2 else 3
+                    SuggestionsPages(
+                        step = step,
+                        state = dirState,
+                        topics = topics,
+                        picked = picked,
+                        onToggleTopic = { topics = topics.toggled(it) },
+                        onTogglePick = { picked = picked.toggled(it) },
+                        onRetry = { ChannelDirectoryStore.request(context) },
+                        stepLabel = stringResource(R.string.setup_step, stepNumber, SETUP_STEPS),
+                        networks = networks,
                     ) {
-                        OutlinedTextField(
-                            value = selectedName,
-                            onValueChange = {},
-                            readOnly = true,
-                            singleLine = true,
-                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = langMenu) },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .tvInitialFocus()
-                                .focusHighlight(RoundedCornerShape(4.dp))
-                                .dpadActivate { langMenu = !langMenu }
-                                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                        )
-                        ExposedDropdownMenu(
-                            expanded = langMenu,
-                            onDismissRequest = { langMenu = false },
-                        ) {
-                            SUPPORTED_LANGUAGES.forEach { lang ->
-                                DropdownMenuItem(
-                                    text = { Text(lang.nativeName) },
-                                    trailingIcon = {
-                                        if (lang.code == selectedLang) {
-                                            Icon(
-                                                Icons.Default.Check,
-                                                contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.primary,
-                                                modifier = Modifier.size(20.dp),
-                                            )
-                                        }
-                                    },
-                                    onClick = {
-                                        selectedLang = lang.code
-                                        langMenu = false
-                                    },
+                        TextButton(
+                            onClick = {
+                                step = if (step == SetupStep.CHANNELS) SetupStep.TOPICS else SetupStep.LANGUAGE
+                            },
+                            modifier = Modifier.focusHighlight(RoundedCornerShape(50)),
+                        ) { Text(stringResource(R.string.back)) }
+                        Spacer(Modifier.weight(1f))
+                        if (step == SetupStep.TOPICS) {
+                            TextButton(
+                                onClick = { onContinue(selectedLang, nick, emptyList()) },
+                                modifier = Modifier.focusHighlight(RoundedCornerShape(50)),
+                            ) { Text(stringResource(R.string.skip)) }
+                            Spacer(Modifier.width(8.dp))
+                            Button(
+                                onClick = { step = SetupStep.CHANNELS },
+                                enabled = dir != null && topics.isNotEmpty(),
+                                modifier = Modifier.focusHighlight(RoundedCornerShape(50)),
+                            ) { Text(stringResource(R.string.next)) }
+                        } else {
+                            Button(
+                                onClick = { onContinue(selectedLang, nick, picks) },
+                                modifier = Modifier.focusHighlight(RoundedCornerShape(50)),
+                            ) {
+                                Text(
+                                    if (picks.isEmpty()) stringResource(R.string.setup_finish)
+                                    else stringResource(R.string.setup_finish_count, picks.size)
                                 )
                             }
                         }
                     }
-
-                    Spacer(Modifier.height(24.dp))
-
-                    Text(
-                        text = stringResource(R.string.welcome_nick_label),
-                        style = MaterialTheme.typography.titleSmall,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    OutlinedTextField(
-                        value = nick,
-                        onValueChange = { v ->
-                            nick = v.trim().take(16)
-                            nickError = null
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .focusHighlight(RoundedCornerShape(4.dp)),
-                        singleLine = true,
-                        placeholder = { Text(stringResource(R.string.welcome_nick_hint)) },
-                        supportingText = {
-                            if (nickError != null) {
-                                Text(nickError!!, color = MaterialTheme.colorScheme.error)
-                            } else {
-                                Text(stringResource(R.string.welcome_nick_helper))
-                            }
-                        },
-                        isError = nickError != null,
-                    )
-
-                    Spacer(Modifier.height(24.dp))
                 }
+            }
+        }
+    }
+}
 
-                // Outside the scroll, so it is on screen from the moment the page opens
-                // whatever the window height.
-                Button(
-                    onClick = {
-                        // Validate nick
-                        val trimmed = nick.trim()
-                        when {
-                            trimmed.isEmpty() -> {
-                                nickError = context.getString(R.string.welcome_nick_error_empty)
+private const val SETUP_STEPS = 3
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ColumnScope.LanguageAndNickPage(
+    selectedLang: String,
+    onSelectLang: (String) -> Unit,
+    nick: String,
+    onNickChange: (String) -> Unit,
+    nickError: String?,
+    onContinue: () -> Unit,
+) {
+    val selectedName = remember(selectedLang) {
+        SUPPORTED_LANGUAGES.firstOrNull { it.code == selectedLang }?.nativeName ?: "English"
+    }
+    var langMenu by remember { mutableStateOf(false) }
+
+    Column(
+        modifier = Modifier
+            .weight(1f)
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Spacer(Modifier.height(48.dp))
+
+        Text(
+            text = stringResource(R.string.welcome_title),
+            style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+            textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { heading() },
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = stringResource(R.string.welcome_subtitle),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = stringResource(R.string.setup_step, 1, SETUP_STEPS),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+
+        Spacer(Modifier.height(32.dp))
+
+        Text(
+            text = stringResource(R.string.welcome_language_label),
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(8.dp))
+
+        ExposedDropdownMenuBox(
+            expanded = langMenu,
+            onExpandedChange = { langMenu = !langMenu },
+        ) {
+            OutlinedTextField(
+                value = selectedName,
+                onValueChange = {},
+                readOnly = true,
+                singleLine = true,
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = langMenu) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .tvInitialFocus()
+                    .focusHighlight(RoundedCornerShape(4.dp))
+                    .dpadActivate { langMenu = !langMenu }
+                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+            )
+            ExposedDropdownMenu(
+                expanded = langMenu,
+                onDismissRequest = { langMenu = false },
+            ) {
+                SUPPORTED_LANGUAGES.forEach { lang ->
+                    DropdownMenuItem(
+                        text = { Text(lang.nativeName) },
+                        trailingIcon = {
+                            if (lang.code == selectedLang) {
+                                Icon(
+                                    Icons.Default.Check,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(20.dp),
+                                )
                             }
-                            trimmed.length > 16 -> {
-                                nickError = context.getString(R.string.welcome_nick_error_long)
-                            }
-                            !NICK_REGEX.matches(trimmed) -> {
-                                nickError = context.getString(R.string.welcome_nick_error_invalid)
-                            }
-                            else -> {
-                                applyLocale(context, selectedLang)
-                                onContinue(selectedLang, trimmed)
-                            }
-                        }
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp, vertical = 16.dp)
-                        .height(52.dp)
-                        .focusHighlight(),
-                    shape = RoundedCornerShape(14.dp)
-                ) {
-                    Text(
-                        stringResource(R.string.welcome_continue),
-                        style = MaterialTheme.typography.titleMedium
+                        },
+                        onClick = {
+                            onSelectLang(lang.code)
+                            langMenu = false
+                        },
                     )
                 }
             }
         }
+
+        Spacer(Modifier.height(24.dp))
+
+        Text(
+            text = stringResource(R.string.welcome_nick_label),
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(8.dp))
+        OutlinedTextField(
+            value = nick,
+            onValueChange = { v -> onNickChange(v.trim().take(16)) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .focusHighlight(RoundedCornerShape(4.dp)),
+            singleLine = true,
+            placeholder = { Text(stringResource(R.string.welcome_nick_hint)) },
+            supportingText = {
+                if (nickError != null) {
+                    Text(nickError, color = MaterialTheme.colorScheme.error)
+                } else {
+                    Text(stringResource(R.string.welcome_nick_helper))
+                }
+            },
+            isError = nickError != null,
+        )
+
+        Spacer(Modifier.height(24.dp))
+    }
+
+    // Outside the scroll, so it is on screen from the moment the page opens whatever the window height.
+    Button(
+        onClick = onContinue,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp, vertical = 16.dp)
+            .height(52.dp)
+            .focusHighlight(),
+        shape = RoundedCornerShape(14.dp)
+    ) {
+        Text(
+            stringResource(R.string.welcome_continue),
+            style = MaterialTheme.typography.titleMedium
+        )
     }
 }
 

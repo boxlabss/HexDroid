@@ -9,8 +9,8 @@ android {
         applicationId = "com.boxlabs.hexdroid"
         minSdk = 26
         targetSdk = 37
-        versionCode = 37
-        versionName = "1.7.9"
+        versionCode = 38
+        versionName = "1.8.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     // Release signing
@@ -115,10 +115,21 @@ android {
         // nothing and costs a decompression on every read. Storing it lets the file be
         // mapped straight from the APK.
         noCompress += "png"
+        // The languages HexDroid is translated into. Libraries ship strings for many more,
+        // which would only ever show around untranslated app text.
+        localeFilters += listOf(
+            "en", "ar", "de", "es", "fr", "hu", "it", "ja", "ko", "nl", "pl",
+            "pt", "pt-rBR", "pt-rPT", "ru", "tr", "uk", "zh", "zh-rCN", "zh-rTW", "zh-rHK",
+        )
     }
     packaging {
         resources {
-            excludes += "META-INF/version-control-info.textproto"
+            excludes += listOf(
+                "META-INF/version-control-info.textproto",
+                "META-INF/*.version",
+                "kotlin-tooling-metadata.json",
+                "DebugProbesKt.bin",
+            )
         }
     }
     dependenciesInfo {
@@ -150,7 +161,10 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.collections.immutable)
     implementation(libs.androidx.datastore.preferences)
-    implementation(libs.material)
+    // AppCompatDelegate.setApplicationLocales, for the language setting below Android 13.
+    implementation(libs.androidx.appcompat)
+    // DocumentFile, for DCC downloads into a folder the user picked.
+    implementation(libs.androidx.documentfile)
     implementation("com.pierfrancescosoffritti.androidyoutubeplayer:core:13.0.0")
     // Media3 / ExoPlayer for inline Twitter/X video playback. HLS module is needed because
     // fxtwitter returns progressive MP4 for most clips but HLS (.m3u8) for longer ones; all

@@ -336,7 +336,7 @@ internal fun IrcViewModel.openBuffer(key: String, switchToChat: Boolean) {
         }
     }
     // The read marker for the opening buffer is stamped when the user reaches the bottom, not here.
-    resumeHistoryGap(key)
+    if (switchToChat) noteBufferViewed(key)
 }
 
 /**

@@ -48,22 +48,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.boxlabs.hexdroid.LinkTitle
 import com.boxlabs.hexdroid.LinkTitleParser
+import com.boxlabs.hexdroid.MediaCache
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
-import okhttp3.Dns
-import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import java.io.IOException
 import java.io.InputStream
-import java.net.Inet4Address
-import java.net.Inet6Address
-import java.net.InetAddress
-import java.net.UnknownHostException
 import java.nio.charset.Charset
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
@@ -84,48 +78,11 @@ internal object LinkTitleFetcher {
     /** Fetches run here, so one finishes and is cached even when the message that asked scrolls away. */
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    /** True for an address on the public internet. */
-    fun isPublic(a: InetAddress): Boolean {
-        if (a.isAnyLocalAddress || a.isLoopbackAddress || a.isLinkLocalAddress ||
-            a.isSiteLocalAddress || a.isMulticastAddress) return false
-        val b = a.address
-        return when (a) {
-            // 0.0.0.0/8, 100.64.0.0/10 carrier-grade NAT, 198.18.0.0/15 benchmarking, 240.0.0.0/4 reserved.
-            is Inet4Address -> {
-                val o0 = b[0].toInt() and 0xff
-                val o1 = b[1].toInt() and 0xff
-                !(o0 == 0 || o0 >= 240 || (o0 == 100 && (o1 and 0xc0) == 64) || (o0 == 198 && (o1 and 0xfe) == 18))
-            }
-            // fc00::/7, unique local.
-            is Inet6Address -> (b[0].toInt() and 0xfe) != 0xfc
-            else -> true
-        }
-    }
-
-    private object PublicDns : Dns {
-        override fun lookup(hostname: String): List<InetAddress> {
-            val found = Dns.SYSTEM.lookup(hostname).filter { isPublic(it) }
-            if (found.isEmpty()) throw UnknownHostException("$hostname has no public address")
-            return found
-        }
-    }
-
-    /** Refuses a connection to a non-public address, which an IP literal reaches without DNS. */
-    private val publicOnly = Interceptor { chain ->
-        val addr = chain.connection()?.route()?.socketAddress?.address
-        if (addr != null && !isPublic(addr)) throw IOException("Refusing a non-public address")
-        chain.proceed(chain.request())
-    }
-
     private val client: OkHttpClient by lazy {
-        OkHttpClient.Builder()
+        MediaCache.publicHttp.newBuilder()
             .connectTimeout(8, TimeUnit.SECONDS)
             .readTimeout(10, TimeUnit.SECONDS)
             .callTimeout(15, TimeUnit.SECONDS)
-            .followRedirects(true)
-            .followSslRedirects(false)
-            .dns(PublicDns)
-            .addNetworkInterceptor(publicOnly)
             .build()
     }
 
@@ -134,6 +91,11 @@ internal object LinkTitleFetcher {
         if (!url.startsWith("https://", ignoreCase = true)) return false
         val authority = url.substring(8).substringBefore('/').substringBefore('?').substringBefore('#')
         return authority.isNotEmpty() && '@' !in authority
+    }
+
+    /** Forget every fetched title. */
+    fun clear() {
+        cache.evictAll()
     }
 
     /** The cached result for [url]: a title, [MISSING] for a known miss, or null when not fetched. */

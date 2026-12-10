@@ -58,6 +58,12 @@ class HexDroidApp : Application() {
     override fun onCreate() {
         super.onCreate()
         repo = SettingsRepository(applicationContext)
+        MediaCache.init(applicationContext)
+
+        Thread({ runCatching { MediaCache.sweepOnStart(applicationContext) } }, "cache-sweep").apply {
+            priority = Thread.MIN_PRIORITY
+            isDaemon = true
+        }.start()
 
         // Smart selection off: the platform TextClassifier throws on some selection ranges (block
         // art, emoji), and nothing here uses its word-boundary suggestions.
@@ -129,5 +135,14 @@ class HexDroidApp : Application() {
             override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
             override fun onActivityDestroyed(activity: Activity) = Unit
         })
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        MediaCache.trimMemory(level)
+        // Hidden UI: only the conversation on screen keeps scrollback beyond the cap.
+        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
+            ircViewModelOrNull?.let { vm -> vm.compactScrollback(setOf(vm.state.value.selectedBuffer)) }
+        }
     }
 }

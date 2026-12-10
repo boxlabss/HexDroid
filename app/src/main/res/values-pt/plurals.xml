@@ -74,4 +74,17 @@
         <item quantity="many">A carregar %1$d de ficheiros…</item>
         <item quantity="other">A carregar %1$d ficheiros…</item>
     </plurals>
+
+
+    <!-- Networks list: open channels and unseen mentions on a network. -->
+    <plurals name="networks_channel_count">
+        <item quantity="one">%1$d canal</item>
+        <item quantity="many">%1$d de canais</item>
+        <item quantity="other">%1$d canais</item>
+    </plurals>
+    <plurals name="networks_mentions">
+        <item quantity="one">%1$d menção</item>
+        <item quantity="many">%1$d de menções</item>
+        <item quantity="other">%1$d menções</item>
+    </plurals>
 </resources>

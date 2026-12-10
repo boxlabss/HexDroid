@@ -28,6 +28,7 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
+import java.lang.ref.WeakReference
 
 /** Avatars for notification people, conversation shortcuts and bubbles. */
 object Avatars {
@@ -51,10 +52,19 @@ object Avatars {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Bitmap>) = size > MAX_LETTERS
     }
 
-    /** Cropped photos keyed by kind and URL, each with the source bitmap it was made from. */
-    private val photos = object : LinkedHashMap<String, Pair<Bitmap, Bitmap>>(16, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Pair<Bitmap, Bitmap>>) =
+    /**
+     * Cropped photos keyed by kind and URL, each with the source bitmap it was made from. The
+     * source is held weakly so an image evicted from [RemoteBitmaps] is not kept alive here.
+     */
+    private val photos = object : LinkedHashMap<String, Pair<WeakReference<Bitmap>, Bitmap>>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Pair<WeakReference<Bitmap>, Bitmap>>) =
             size > MAX_PHOTOS
+    }
+
+    /** Drop every drawn avatar. They are drawn again when next needed. */
+    fun clear() {
+        synchronized(letters) { letters.clear() }
+        synchronized(photos) { photos.clear() }
     }
 
     /** Replace the avatar URLs notifications may use. */
@@ -142,9 +152,9 @@ object Avatars {
     }
 
     private fun memo(key: String, source: Bitmap, make: () -> Bitmap): Bitmap {
-        synchronized(photos) { photos[key]?.takeIf { it.first === source }?.let { return it.second } }
+        synchronized(photos) { photos[key]?.takeIf { it.first.get() === source }?.let { return it.second } }
         val made = make()
-        synchronized(photos) { photos[key] = source to made }
+        synchronized(photos) { photos[key] = WeakReference(source) to made }
         return made
     }
 

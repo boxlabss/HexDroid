@@ -60,4 +60,15 @@
         <item quantity="one">Subiendo %1$d archivo…</item>
         <item quantity="other">Subiendo %1$d archivos…</item>
     </plurals>
+
+
+    <!-- Networks list: open channels and unseen mentions on a network. -->
+    <plurals name="networks_channel_count">
+        <item quantity="one">%1$d canal</item>
+        <item quantity="other">%1$d canales</item>
+    </plurals>
+    <plurals name="networks_mentions">
+        <item quantity="one">%1$d mención</item>
+        <item quantity="other">%1$d menciones</item>
+    </plurals>
 </resources>

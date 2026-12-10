@@ -91,4 +91,19 @@
         <item quantity="many">Przesyłanie %1$d plików…</item>
         <item quantity="other">Przesyłanie %1$d pliku…</item>
     </plurals>
+
+
+    <!-- Networks list: open channels and unseen mentions on a network. -->
+    <plurals name="networks_channel_count">
+        <item quantity="one">%1$d kanał</item>
+        <item quantity="few">%1$d kanały</item>
+        <item quantity="many">%1$d kanałów</item>
+        <item quantity="other">%1$d kanału</item>
+    </plurals>
+    <plurals name="networks_mentions">
+        <item quantity="one">%1$d wzmianka</item>
+        <item quantity="few">%1$d wzmianki</item>
+        <item quantity="many">%1$d wzmianek</item>
+        <item quantity="other">%1$d wzmianki</item>
+    </plurals>
 </resources>

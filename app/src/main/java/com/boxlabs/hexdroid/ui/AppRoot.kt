@@ -54,8 +54,11 @@ import com.boxlabs.hexdroid.AppScreen
 import com.boxlabs.hexdroid.ui.script.ScriptsScreen
 import com.boxlabs.hexdroid.ui.script.ScriptViewHost
 import com.boxlabs.hexdroid.IrcViewModel
+import com.boxlabs.hexdroid.addSuggestedChannels
+import com.boxlabs.hexdroid.bufKey
 import com.boxlabs.hexdroid.cancelShare
 import com.boxlabs.hexdroid.clearMentions
+import com.boxlabs.hexdroid.completeSetup
 import com.boxlabs.hexdroid.deliverShare
 import com.boxlabs.hexdroid.dismissMention
 import com.boxlabs.hexdroid.openMention
@@ -252,8 +255,9 @@ fun AppRoot(
         // Welcome screen gate: shown before everything else on first launch.
         if (showWelcome) {
             WelcomeScreen(
-                onContinue = { langCode, nick ->
-                    vm.completeWelcome(langCode, nick)
+                networks = state.networks,
+                onContinue = { langCode, nick, picks ->
+                    vm.completeSetup(langCode, nick, picks)
                     welcomeCompletedThisSession = true
                 }
             )
@@ -279,6 +283,7 @@ fun AppRoot(
                     // Mirror the top-bar arrow: Trusted Senders was opened from Transfers,
                     // so system Back returns there rather than jumping to chat.
                     AppScreen.DCC_TRUSTED -> vm.goTo(AppScreen.TRANSFERS)
+                    AppScreen.DISCOVER -> vm.goTo(AppScreen.NETWORKS)
                     AppScreen.NETWORKS -> vm.backToChat()
                     else -> vm.backToChat()
                 }
@@ -364,6 +369,11 @@ fun AppRoot(
                     },
                     onDismissLocalNetworkWarning = vm::dismissLocalNetworkWarning,
                     onOpenSettings = { vm.goTo(AppScreen.SETTINGS) },
+                    onOpen = { netId ->
+                        val current = state.selectedBuffer
+                        vm.openBuffer(if (current.startsWith("$netId::")) current else vm.bufKey(netId, "*server*"))
+                    },
+                    onFindChannels = { vm.goTo(AppScreen.DISCOVER) },
                     onReorder = vm::reorderNetworks,
                     onToggleFavourite = vm::toggleFavourite,
                     bouncerActions = bouncerActions,
@@ -490,6 +500,12 @@ fun AppRoot(
                     onIgnoreNick = vm::ignoreNick,
                     onUnignoreNick = vm::unignoreNick,
                     onSetIgnoreTypes = vm::setIgnoreTypes,
+                )
+
+                AppScreen.DISCOVER -> DiscoverChannelsScreen(
+                    networks = state.networks,
+                    onBack = { vm.goTo(AppScreen.NETWORKS) },
+                    onJoin = vm::addSuggestedChannels,
                 )
 
                 AppScreen.MENTIONS -> MentionsScreen(

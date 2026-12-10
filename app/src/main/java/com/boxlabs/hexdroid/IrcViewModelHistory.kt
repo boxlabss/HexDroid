@@ -51,20 +51,40 @@ internal fun IrcViewModel.setHistoryFlags(key: String, loading: Boolean, exhaust
  */
 internal fun IrcViewModel.onBackfillFinished(result: BackfillResult) {
     val key = result.bufferKey
+    // A stretch fetched from further back than the buffer reaches leaves a hole above what it
+    // holds, so paging back starts from the top of what was held.
+    if (result.kind == BackfillKind.CONTEXT && !historyAnchors.containsKey(key)) {
+        val top = _state.value.buffers[key]?.messages?.firstOrNull { it.from != null }
+        val newestFetched = result.messages.maxOfOrNull { it.timeMs }
+        if (top != null && newestFetched != null && newestFetched < top.timeMs) {
+            historyAnchors[key] = HistoryAnchor.of(top)
+        }
+    }
+    // Older pages continue from the oldest line the server sent, shown or not.
+    var stalled = false
+    if (result.kind == BackfillKind.OLDER) {
+        val pageOldest = result.wireOldest
+            ?: (result.messages + result.suppressed)
+                .filterNot { it.id in result.contextIds }
+                .minByOrNull { it.timeMs }
+                ?.let { HistoryAnchor.of(it) }
+        if (pageOldest != null) historyAnchors[key] = pageOldest
+        // A page that gets no further back ends paging; unlabelled, on the second in a row.
+        val from = result.requestAnchor
+        val noProgress = result.outcome == BackfillOutcome.COMPLETE && from != null &&
+            (pageOldest == null || !pageOldest.isOlderThan(from))
+        if (noProgress) {
+            val count = (historyStalls[key] ?: 0) + 1
+            historyStalls[key] = count
+            stalled = result.labelled || count >= 2
+        } else if (result.outcome == BackfillOutcome.COMPLETE) {
+            historyStalls.remove(key)
+        }
+    }
     _state.update { st ->
         val buf = st.buffers[key] ?: return@update st
         val baseCap = st.settings.maxScrollbackLines.coerceIn(100, 5000)
         // Recognised on arrival: identity recorded, not shown.
-        // Remember where this page started so the next request pages on from it, whether
-        // or not any of it was new to the buffer. Only for a request that was walking
-        // backwards: fetching a specific stretch says nothing about where paging is.
-        if (result.kind == BackfillKind.OLDER) {
-            (result.messages + result.suppressed)
-                .filterNot { it.id in result.contextIds }
-                .minByOrNull { it.timeMs }
-                ?.let { historyAnchors[key] = it }
-        }
-
         val base = buf.log.remembering(result.suppressed)
         val merged = base.merge(
             incoming = result.messages,
@@ -80,11 +100,12 @@ internal fun IrcViewModel.onBackfillFinished(result: BackfillResult) {
                 log = merged.log,
                 historyLoading = false,
                 historyExhausted =
-                    if (result.kind == BackfillKind.OLDER) result.exhausted || capped
+                    if (result.kind == BackfillKind.OLDER) result.exhausted || capped || stalled
                     else buf.historyExhausted,
             ))
         )
     }
+    if (result.kind == BackfillKind.GAP) onGapPage(result)
     flushTrailingDivider(key)
     settlePendingReactions(key)
 }
@@ -240,18 +261,16 @@ internal fun IrcViewModel.historyDivider(newestReplayMs: Long): UiMessage {
 }
 
 /**
- * Request what [key] missed while disconnected (CHATHISTORY AFTER), anchored on [after] when
- * continuing, otherwise on the newest message held from before this join or connection. Its
- * messages go at the bottom like live traffic. Registered with the controller so its batch
- * can't close a backfill.
+ * Fetch the newest page of what [key] missed while away: the page before the first message seen
+ * live, or the latest page. A page that doesn't reach back to the newest message held from
+ * before this join or connection leaves a gap marker above it. Registered with the controller
+ * so its batch can't close a backfill.
  */
 internal fun IrcViewModel.requestHistoryCatchup(
     netId: String,
     key: String,
     target: String,
-    round: Int = 0,
     claimSlot: Boolean = true,
-    after: UiMessage? = null,
     limit: Int = ChatHistoryController.PAGE_SIZE,
     maxSlots: Int = ChatHistoryController.MAX_CATCHUP_TARGETS,
 ) {
@@ -260,150 +279,201 @@ internal fun IrcViewModel.requestHistoryCatchup(
     if (claimSlot && !chatHistory.claimCatchup(netId, key, maxSlots)) return
 
     val buf = _state.value.buffers[key]
-    // A server that takes no timestamp selector can only be anchored on a message it
-    // sent, since only those carry a msgid.
-    val needsMsgId = !rt.client.acceptsHistoryTimestamps()
-    val usable = { m: UiMessage -> m.from != null && (!needsMsgId || m.msgId != null) }
     val heldBefore = joinStartId[key] ?: historySessionStartId[netId] ?: Long.MAX_VALUE
+    // How far back the page has to reach: the newest message held from before, or when we
+    // left the channel, whichever is later.
+    val held = buf?.messages
+        ?.filter { it.from != null && (it.fromLog || it.id < heldBefore) }
+        ?.maxByOrNull { it.timeMs }
+        ?.let { HistoryAnchor.of(it) }
+    val leftAt = leftChannelAtMs.remove(key)
+    val since = if (leftAt != null && (held == null || leftAt > held.timeMs)) HistoryAnchor(leftAt, null) else held
+    if (since != null) catchupSince[key] = since else catchupSince.remove(key)
 
-    val held = after?.takeIf(usable)
-        ?: buf?.messages
-            ?.filter { usable(it) && (it.fromLog || it.id < heldBefore) }
-            ?.maxByOrNull { it.timeMs }
-    // After leaving a channel, what was missed starts when we left, which is later than
-    // the last message held when the channel was quiet.
-    val leftAt = if (after == null && !needsMsgId) leftChannelAtMs.remove(key) else null
-    val fromMs = when {
-        leftAt != null && (held == null || leftAt > held.timeMs) -> leftAt
-        else -> held?.timeMs
-    }
-    val fromMsgId = if (held != null && fromMs == held.timeMs) held.msgId else null
-    // The far end: the oldest message this session saw arrive live, which bounds the
-    // gap on both sides. Absent until traffic arrives, which is usually a moment after
-    // connecting, and absent for a buffer whose catch-up beat the first message to it.
+    // A server that takes no timestamp selector needs a msgid anchor.
+    val needsMsgId = !rt.client.acceptsHistoryTimestamps()
+    // The first message seen live, absent until traffic arrives.
     val to = sessionFirstLive[key]
-        ?.takeIf { usable(it) && fromMs != null && it.timeMs > fromMs }
-
-    catchupAnchorMs[key] = fromMs ?: 0L
-    if (held != null && fromMs == held.timeMs) catchupCursor[key] = held
-    val fromTs = fromMs?.let { runCatching { ChatHistoryController.anchorTimestamp(it) }.getOrNull() }
+        ?.takeIf { (!needsMsgId || it.msgId != null) && (since == null || it.timeMs > since.timeMs) }
     val toTs = to?.let { runCatching { ChatHistoryController.anchorTimestamp(it.timeMs) }.getOrNull() }
 
+    // Before sending, so replies are matched in the order requests went out.
+    val ticket = chatHistory.expectCatchup(key, limit)
     viewModelScope.launch {
         val request = runCatching {
-            when {
-                // Nothing to anchor on, so ask for the most recent page instead.
-                fromMs == null -> rt.client.requestChatHistoryLatest(target, limit)
-                // Bounded at both ends, which is what the spec recommends for a gap.
-                to != null -> rt.client.requestChatHistoryBetween(
-                    target = target,
-                    fromTimestamp = fromTs,
-                    fromMsgId = fromMsgId,
-                    toTimestamp = toTs,
-                    toMsgId = to.msgId,
-                    limit = limit,
-                )
-                else -> rt.client.requestChatHistoryAfter(target, fromTs, fromMsgId, limit)
-            }
+            if (to != null) rt.client.requestChatHistoryBefore(target, toTs, to.msgId, limit)
+            else rt.client.requestChatHistoryLatest(target, limit)
         }.getOrNull()
-        if (request != null) {
-            chatHistory.expectCatchup(key, target, request.label, request.limit, round)
-        }
+        if (request != null) chatHistory.attachCatchup(ticket, request.label, request.limit)
+        else chatHistory.dropCatchup(ticket)
     }
 }
 
 /**
- * Decide whether a catch-up page closed its gap: a short page, or one marked as the end, did; a
- * full page means more, so request the next. The run is capped, and anything still missing is
- * marked in the buffer.
+ * Mark what a catch-up page left missing. A short page, one marked as the end, or one reaching
+ * back to what the buffer held from before missed nothing; otherwise a gap marker goes above it.
  */
 internal fun IrcViewModel.onCatchupPage(page: CatchupPage) {
-    // A LATEST page had no gap to fill: older messages are reached by scrolling up.
-    val anchored = (catchupAnchorMs[page.bufferKey] ?: 0L) > 0L
-    if (page.complete || page.lines < page.requested || !anchored) {
-        clearHistoryGap(page.bufferKey)
-        return
-    }
-    // A full page that ended where the last one started means the requests are going in
-    // circles, which a server that answers BETWEEN from the far end does.
-    val next = page.newest
-    val advanced = next != null && next.timeMs > (catchupAnchorMs[page.bufferKey] ?: 0L)
-    if (next != null && advanced) catchupCursor[page.bufferKey] = next
-    if (!advanced || page.round + 1 >= ChatHistoryController.MAX_CATCHUP_ROUNDS) {
-        markHistoryGap(page.bufferKey)
-        return
-    }
-    val (netId, _) = splitKey(page.bufferKey)
-    requestHistoryCatchup(
-        netId, page.bufferKey, page.target, page.round + 1,
-        claimSlot = false, after = next, limit = page.requested,
-    )
+    val since = catchupSince.remove(page.bufferKey) ?: return
+    val oldest = page.wireOldest ?: return
+    if (page.complete || page.lines < page.requested || oldest.reaches(since)) return
+    openHistoryGap(page.bufferKey, since, oldest)
 }
 
-/** Fetch [channel]'s history once its saved log has been read, so the anchor is known. */
-internal fun IrcViewModel.requestJoinCatchup(netId: String, key: String, channel: String, limit: Int) {
+/** Fetch [target]'s missed history once [key]'s saved log has been read, so what it holds is known. */
+internal fun IrcViewModel.requestCatchupAfterLog(
+    netId: String,
+    key: String,
+    target: String,
+    limit: Int,
+    maxSlots: Int = Int.MAX_VALUE,
+) {
     if (scrollbackLoads.containsKey(key)) {
-        pendingJoinCatchups[key] = limit
+        if (!chatHistory.claimCatchup(netId, key, maxSlots)) return
+        pendingCatchups[key] = limit
         return
     }
-    requestHistoryCatchup(netId, key, channel, limit = limit, maxSlots = Int.MAX_VALUE)
+    requestHistoryCatchup(netId, key, target, limit = limit, maxSlots = maxSlots)
 }
 
-/** Send the join catch-up [key] was waiting to send, if any. */
-internal fun IrcViewModel.runPendingJoinCatchup(key: String) {
-    val limit = pendingJoinCatchups.remove(key) ?: return
-    val (netId, channel) = splitKey(key)
-    requestHistoryCatchup(netId, key, channel, limit = limit, maxSlots = Int.MAX_VALUE)
+/** Send the catch-up [key] was waiting to send, if any. */
+internal fun IrcViewModel.runPendingCatchup(key: String) {
+    val limit = pendingCatchups.remove(key) ?: return
+    val (netId, target) = splitKey(key)
+    requestHistoryCatchup(netId, key, target, claimSlot = false, limit = limit)
 }
 
-/** Say in the buffer that messages between what it holds and the live conversation are missing. */
-internal fun IrcViewModel.markHistoryGap(key: String) {
+/**
+ * Mark the messages missing from [key] between [since] and [cursor] with a line above the oldest
+ * one fetched, and record it in the log so a later session can mark it again. Nothing is marked
+ * where the server could not be asked for them.
+ */
+internal fun IrcViewModel.openHistoryGap(key: String, since: HistoryAnchor, cursor: HistoryAnchor) {
+    val rt = runtimes[splitKey(key).first] ?: return
+    if (cursor.msgId == null && !rt.client.acceptsHistoryTimestamps()) return
+    val markerId = nextUiMsgId.getAndIncrement()
+    var opened = false
     _state.update { st ->
+        opened = false
         val buf = st.buffers[key] ?: return@update st
-        if (buf.historyGapOpen) return@update st
-        // The gap follows the last message the catch-up reached.
-        val cursor = catchupCursor[key]
-        val cursorAt = cursor?.let { c -> buf.messages.indexOfLast { it.id == c.id || (c.msgId != null && it.msgId == c.msgId) } } ?: -1
-        val at = if (cursorAt >= 0) cursorAt + 1 else buf.messages.size
+        // Above the oldest line fetched, by msgid or else by time. Stamped with the held end, so
+        // whatever fills the gap is placed below it.
+        val at = cursor.msgId?.let { id -> buf.messages.indexOfFirst { it.msgId == id } }?.takeIf { it >= 0 }
+            ?: buf.messages.indexOfFirst { it.timeMs >= cursor.timeMs && it.timeMs > since.timeMs }.takeIf { it >= 0 }
+            ?: buf.messages.size
         val marker = UiMessage(
-            id = nextUiMsgId.getAndIncrement(),
-            timeMs = buf.messages.getOrNull(at - 1)?.timeMs ?: System.currentTimeMillis(),
+            id = markerId,
+            timeMs = since.timeMs,
             from = null,
             text = appContext.getString(R.string.vm_history_gap),
         )
-        gapMarkers[key] = marker.id
-        st.copy(
-            buffers = st.buffers + (key to buf.copy(
-                log = buf.log.insertDividerAt(at, marker),
-                historyGapOpen = true,
-            ))
-        )
+        opened = true
+        st.copy(buffers = st.buffers + (key to buf.copy(
+            log = buf.log.insertDividerAt(at, marker),
+            historyGaps = buf.historyGaps + markerId,
+        )))
     }
+    if (!opened) return
+    historyGaps[markerId] = HistoryGap(since, cursor)
+    // Stamped with the held end, which is where it's placed when the log is read back.
+    writeLogLine(key, since.timeMs, from = null, text = IrcViewModel.LOG_GAP_LINE, isAction = false)
 }
 
-/** Take the gap marker back out, for a catch-up that reached the live conversation. */
-internal fun IrcViewModel.clearHistoryGap(key: String) {
-    val markerId = gapMarkers.remove(key)
+/** Take the gap marker [gapId] out of [key] and forget the gap. */
+internal fun IrcViewModel.closeHistoryGap(key: String, gapId: Long) {
+    historyGaps.remove(gapId)
     _state.update { st ->
         val buf = st.buffers[key] ?: return@update st
-        if (!buf.historyGapOpen) return@update st
-        val log = if (markerId == null) buf.log
-        else buf.log.retaining(buf.messages.map { it.id }.filterNot { it == markerId }.toSet())
-        st.copy(buffers = st.buffers + (key to buf.copy(log = log, historyGapOpen = false)))
+        if (gapId !in buf.historyGaps) return@update st
+        val keep = buf.messages.mapNotNullTo(HashSet()) { m -> m.id.takeIf { it != gapId } }
+        st.copy(buffers = st.buffers + (key to buf.copy(
+            log = buf.log.retaining(keep),
+            historyGaps = buf.historyGaps - gapId,
+            historyGapLoading = buf.historyGapLoading?.takeIf { it != gapId },
+        )))
     }
 }
 
 /**
- * Pick up a catch-up that stopped with messages still missing. Called when the buffer is
- * opened, so the gap fills as the user reaches the conversations they care about rather
- * than all at once on connect.
+ * Fetch the page of missing messages just older than what the gap [gapId] in [key] has reached.
+ * [auto] is a fill started by the marker scrolling into view, which a gap whose last request
+ * went unanswered doesn't take.
  */
-internal fun IrcViewModel.resumeHistoryGap(key: String) {
+internal fun IrcViewModel.fillHistoryGap(key: String, gapId: Long, auto: Boolean = false) {
+    val gap = historyGaps[gapId] ?: return
+    if (auto && gap.failed) return
     val buf = _state.value.buffers[key] ?: return
-    if (!buf.historyGapOpen) return
+    if (gapId !in buf.historyGaps || buf.historyGapLoading != null) return
+    // A marker trimmed off the top leaves the gap above everything held, where paging back reaches it.
+    if (buf.messages.none { it.id == gapId }) {
+        closeHistoryGap(key, gapId)
+        return
+    }
     val (netId, bufferName) = splitKey(key)
-    if (isPseudoBuffer(bufferName) || isDccChatBufferName(bufferName)) return
-    requestHistoryCatchup(netId, key, bufferName, round = 0, claimSlot = false, after = catchupCursor[key])
+    val rt = runtimes[netId] ?: return
+    if (!rt.client.supportsChatHistory()) return
+    // A gap read back from a log has only times, which some servers can't page from.
+    if (gap.cursor.msgId == null && !rt.client.acceptsHistoryTimestamps()) {
+        closeHistoryGap(key, gapId)
+        return
+    }
+    val cursorTs = runCatching { ChatHistoryController.anchorTimestamp(gap.cursor.timeMs) }.getOrNull()
+
+    // Before sending: the send suspends and a reply can arrive before it resumes.
+    if (!chatHistory.begin(key, BackfillKind.GAP, gap.cursor, gapId)) return
+    setGapLoading(key, gapId)
+    viewModelScope.launch {
+        val request = runCatching {
+            rt.client.requestChatHistoryBefore(
+                target = bufferName,
+                beforeTimestamp = cursorTs,
+                beforeMsgId = gap.cursor.msgId,
+                limit = ChatHistoryController.PAGE_SIZE,
+            )
+        }.getOrNull()
+        if (request == null) {
+            chatHistory.finish(key, BackfillOutcome.ABANDONED)
+            return@launch
+        }
+        chatHistory.attach(key, request.label, request.limit)
+    }
+}
+
+/**
+ * Move the gap a finished [BackfillKind.GAP] page was filling down to where the page reached,
+ * or close it once the page reaches what was held, the server has nothing more, or it sends the
+ * same page again.
+ */
+internal fun IrcViewModel.onGapPage(result: BackfillResult) {
+    val key = result.bufferKey
+    val gapId = result.gapId ?: return
+    val gap = historyGaps[gapId]
+    if (gap == null) {
+        setGapLoading(key, null)
+        return
+    }
+    if (result.outcome != BackfillOutcome.COMPLETE) {
+        historyGaps[gapId] = gap.copy(failed = true)
+        setGapLoading(key, null)
+        return
+    }
+    val pageOldest = result.wireOldest
+        ?: (result.messages + result.suppressed).minByOrNull { it.timeMs }?.let { HistoryAnchor.of(it) }
+    if (result.exhausted || pageOldest == null || pageOldest.reaches(gap.since) || !pageOldest.isOlderThan(gap.cursor)) {
+        closeHistoryGap(key, gapId)
+    } else {
+        historyGaps[gapId] = HistoryGap(gap.since, pageOldest)
+        setGapLoading(key, null)
+    }
+}
+
+/** Show [gapId] as the gap [key] is filling, or none. */
+private fun IrcViewModel.setGapLoading(key: String, gapId: Long?) {
+    _state.update { st ->
+        val buf = st.buffers[key] ?: return@update st
+        if (buf.historyGapLoading == gapId) st
+        else st.copy(buffers = st.buffers + (key to buf.copy(historyGapLoading = gapId)))
+    }
 }
 
 /**
@@ -417,17 +487,17 @@ internal fun IrcViewModel.clearHistoryStateFor(netId: String) {
     historySessionStartId[netId] = nextUiMsgId.get()
     val prefix = "$netId::"
     historyAnchors.keys.filter { it.startsWith(prefix) }.toList().forEach { historyAnchors.remove(it) }
+    historyStalls.keys.filter { it.startsWith(prefix) }.toList().forEach { historyStalls.remove(it) }
     sessionFirstLive.keys.filter { it.startsWith(prefix) }.toList().forEach { sessionFirstLive.remove(it) }
-    catchupAnchorMs.keys.filter { it.startsWith(prefix) }.toList().forEach { catchupAnchorMs.remove(it) }
-    catchupCursor.keys.filter { it.startsWith(prefix) }.toList().forEach { catchupCursor.remove(it) }
-    pendingJoinCatchups.keys.filter { it.startsWith(prefix) }.toList().forEach { pendingJoinCatchups.remove(it) }
+    catchupSince.keys.filter { it.startsWith(prefix) }.toList().forEach { catchupSince.remove(it) }
+    pendingCatchups.keys.filter { it.startsWith(prefix) }.toList().forEach { pendingCatchups.remove(it) }
     _state.update { st ->
         var changed = false
         var bufs = st.buffers
         for ((k, b) in st.buffers) {
             if (!k.startsWith(prefix)) continue
-            if (!b.historyLoading && !b.historyExhausted) continue
-            bufs = bufs + (k to b.copy(historyLoading = false, historyExhausted = false))
+            if (!b.historyLoading && !b.historyExhausted && b.historyGapLoading == null) continue
+            bufs = bufs + (k to b.copy(historyLoading = false, historyExhausted = false, historyGapLoading = null))
             changed = true
         }
         if (changed) st.copy(buffers = bufs) else st

@@ -12,6 +12,41 @@
     <string name="welcome_nick_error_empty">Bijnaam mag niet leeg zijn</string>
     <string name="welcome_nick_error_invalid">Bijnaam bevat ongeldige tekens</string>
     <string name="welcome_nick_error_long">Bijnaam mag maximaal 16 tekens zijn</string>
+    <string name="setup_step">Stap %1$d van %2$d</string>
+    <string name="setup_topics_title">Waar heb je interesse in?</string>
+    <string name="setup_topics_subtitle">Kies een paar onderwerpen en we stellen kanalen voor om lid van te worden.</string>
+    <string name="setup_topics_loading">Suggesties laden…</string>
+    <string name="setup_topics_unavailable">Suggesties kunnen nu niet worden geladen. Je kunt deze stap overslaan en later kanalen zoeken via Netwerken.</string>
+    <string name="setup_channels_title">Voorgestelde kanalen</string>
+    <string name="setup_channels_subtitle">Vink de kanalen aan waar je lid van wilt worden. Je kunt ze later altijd weer verlaten.</string>
+    <string name="setup_channel_users">Gebruikers: %1$s</string>
+    <string name="setup_topic_show_all">Alle %1$d tonen</string>
+    <string name="setup_finish">Voltooien</string>
+    <string name="setup_finish_count">Voltooien (%1$d geselecteerd)</string>
+    <string name="discover_title">Kanalen zoeken</string>
+    <string name="discover_join_count">Deelnemen (%1$d)</string>
+    <string name="discover_search_hint">Kanalen zoeken</string>
+    <string name="discover_search_clear">Zoekopdracht wissen</string>
+    <string name="discover_searching">Zoeken…</string>
+    <string name="discover_no_results">Geen kanalen gevonden. Probeer een ander woord.</string>
+    <string name="discover_search_failed">Zoeken is nu niet beschikbaar.</string>
+    <string name="discover_load_more">Meer laden</string>
+    <string name="discover_results_count">Resultaten: %1$s</string>
+    <string name="discover_added">Toegevoegd</string>
+    <string name="topic_chat">Kletsen en chillen</string>
+    <string name="topic_linux">Linux</string>
+    <string name="topic_programming">Programmeren</string>
+    <string name="topic_gaming">Gaming</string>
+    <string name="topic_music">Muziek en radio</string>
+    <string name="topic_anime">Anime en manga</string>
+    <string name="topic_retro">Retrocomputing</string>
+    <string name="topic_security">Beveiliging en privacy</string>
+    <string name="topic_science">Wetenschap en ruimtevaart</string>
+    <string name="topic_sports">Sport</string>
+    <string name="topic_movies">Films en tv</string>
+    <string name="topic_books">Boeken en schrijven</string>
+    <string name="topic_news">Nieuws</string>
+    <string name="topic_help">IRC-hulp</string>
 
     <!-- Common / Navigation -->
     <string name="back">Terug</string>
@@ -453,6 +488,21 @@
     <string name="networks_move_up">Omhoog</string>
     <string name="networks_move_down">Omlaag</string>
     <string name="networks_empty_detail">Kies een netwerk om de details te zien</string>
+    <string name="networks_open">Openen</string>
+    <string name="networks_summary">%1$d van %2$d verbonden</string>
+    <string name="networks_section_favourites">Favorieten</string>
+    <string name="networks_section_other">Andere netwerken</string>
+    <string name="networks_search">Netwerken zoeken</string>
+    <string name="networks_search_empty">Geen netwerken gevonden</string>
+    <string name="networks_info_server">Server</string>
+    <string name="networks_info_security">Beveiliging</string>
+    <string name="networks_info_tls">Versleuteld (TLS)</string>
+    <string name="networks_info_plaintext">Niet versleuteld</string>
+    <string name="networks_info_account">Account</string>
+    <string name="networks_info_lag">Vertraging</string>
+    <string name="networks_info_lag_ms">%1$d ms</string>
+    <string name="networks_info_proxy">Proxy</string>
+    <string name="networks_info_bouncer">Bouncer</string>
 
     <!-- Channel / List screen -->
     <string name="list_channels_title">Kanalen</string>
@@ -469,7 +519,6 @@
     <string name="chat_quiets_title">Stilgezetten</string>
     <string name="chat_except_title">Uitzonderingen</string>
     <string name="chat_invex_title">Uitnodigingsuitzonderingen</string>
-    <string name="chat_text_formatting">Tekstopmaak</string>
     <string name="chat_send_message">Bericht versturen</string>
     <string name="chat_user_list">Gebruikerslijst</string>
     <string name="chat_drag_reorder">Slepen om te herordenen</string>
@@ -680,6 +729,10 @@
     <string name="setting_image_previews_desc">Voorbeelden toestaan voor afbeeldingen en YouTube-links in de chat. Twitter/X-links worden verwerkt via fxtwitter.com - Voorbeelden zijn niet automatisch.</string>
     <string name="setting_previews_wifi_only">Alleen Wi-Fi</string>
     <string name="setting_previews_wifi_only_desc">Voorbeelden alleen laden bij Wi-Fi-verbinding om mobiele data te besparen.</string>
+    <string name="setting_media_cache">Cache</string>
+    <string name="setting_media_cache_size">Bestanden in de cache gebruiken %1$s</string>
+    <string name="setting_media_cache_desc">Afbeeldingsvoorbeelden en bestanden van de videospeler. Ze blijven binnen een maximale grootte en worden opnieuw gedownload als dat nodig is.</string>
+    <string name="setting_media_cache_clear">Cache wissen</string>
     <string name="theme_system_default">Systeemstandaard</string>
     <string name="settings_export_backup">Back-up exporteren</string>
     <string name="settings_restore_backup">Back-up herstellen</string>
@@ -1519,7 +1572,7 @@
     <string name="vm_ev_message_deleted">(bericht verwijderd door %1$s)</string>
     <string name="vm_ev_message_deleted_reason">(bericht verwijderd door %1$s: %2$s)</string>
     <string name="vm_history_divider">── Chatgeschiedenis • Laatste bericht: %1$s ──</string>
-    <string name="vm_history_gap">── Sommige oudere berichten ontbreken nog. Open dit gesprek opnieuw om ze verder te laden ──</string>
+    <string name="vm_history_gap">Hier ontbreken berichten. Tik om ze te laden</string>
 
     <!-- IrcViewModel: notifications -->
     <string name="vm_notif_networks">%1$d netwerken: %2$s</string>
@@ -1971,6 +2024,11 @@
     <string name="emoji_objects">Voorwerpen</string>
     <string name="emoji_symbols">Symbolen</string>
     <string name="emoji_flags">Vlaggen</string>
+    <string name="composer_tab_emoji">Emoji</string>
+    <string name="composer_tab_format">Opmaak</string>
+    <string name="composer_cd_picker">Opmaak, emoji en uploaden</string>
+    <string name="chat_fmt_applies_selection">Geldt voor de geselecteerde tekst</string>
+    <string name="chat_fmt_applies_next">Geldt voor wat je hierna typt</string>
     <string name="menu_mentions">Vermeldingen</string>
     <string name="menu_mentions_count">Vermeldingen (%1$d)</string>
     <string name="mentions_title">Vermeldingen</string>

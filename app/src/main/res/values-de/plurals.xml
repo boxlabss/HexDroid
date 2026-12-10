@@ -60,4 +60,15 @@
         <item quantity="one">%1$d Datei wird hochgeladen…</item>
         <item quantity="other">%1$d Dateien werden hochgeladen…</item>
     </plurals>
+
+
+    <!-- Networks list: open channels and unseen mentions on a network. -->
+    <plurals name="networks_channel_count">
+        <item quantity="one">%1$d Kanal</item>
+        <item quantity="other">%1$d Kanäle</item>
+    </plurals>
+    <plurals name="networks_mentions">
+        <item quantity="one">%1$d Erwähnung</item>
+        <item quantity="other">%1$d Erwähnungen</item>
+    </plurals>
 </resources>

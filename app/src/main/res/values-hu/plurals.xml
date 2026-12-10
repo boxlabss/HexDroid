@@ -60,4 +60,15 @@
         <item quantity="one">%1$d fájl feltöltése…</item>
         <item quantity="other">%1$d fájl feltöltése…</item>
     </plurals>
+
+
+    <!-- Networks list: open channels and unseen mentions on a network. -->
+    <plurals name="networks_channel_count">
+        <item quantity="one">%1$d csatorna</item>
+        <item quantity="other">%1$d csatorna</item>
+    </plurals>
+    <plurals name="networks_mentions">
+        <item quantity="one">%1$d említés</item>
+        <item quantity="other">%1$d említés</item>
+    </plurals>
 </resources>

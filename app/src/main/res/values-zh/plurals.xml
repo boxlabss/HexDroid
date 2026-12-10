@@ -46,4 +46,13 @@
     <plurals name="share_uploading">
         <item quantity="other">正在上传 %1$d 个文件…</item>
     </plurals>
+
+
+    <!-- Networks list: open channels and unseen mentions on a network. -->
+    <plurals name="networks_channel_count">
+        <item quantity="other">%1$d 个频道</item>
+    </plurals>
+    <plurals name="networks_mentions">
+        <item quantity="other">%1$d 条提及</item>
+    </plurals>
 </resources>

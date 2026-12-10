@@ -220,6 +220,49 @@ internal fun LoadOlderHistoryRow(
 }
 
 /**
+ * The line marking messages missing from the middle of a conversation, showing [text]. Tapping
+ * it loads the next page of them; while one loads it shows a spinner.
+ */
+@Composable
+internal fun HistoryGapRow(
+    text: String,
+    loading: Boolean,
+    onLoad: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (loading) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(16.dp),
+                strokeWidth = 2.dp,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = stringResource(R.string.chat_history_loading),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            TextButton(
+                onClick = onLoad,
+                modifier = Modifier.focusHighlight(RoundedCornerShape(16.dp)),
+            ) {
+                Text(
+                    text = text,
+                    style = MaterialTheme.typography.labelSmall,
+                )
+            }
+        }
+    }
+}
+
+/**
  * Horizontal divider shown above the first unread message in a buffer.
  * Driven by the server's draft/read-marker or soju.im/read timestamp.
  * Also integrated into the app.

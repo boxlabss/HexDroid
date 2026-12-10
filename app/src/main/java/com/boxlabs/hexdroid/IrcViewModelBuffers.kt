@@ -20,6 +20,7 @@ package com.boxlabs.hexdroid
 
 import androidx.lifecycle.viewModelScope
 import com.boxlabs.hexdroid.IrcViewModel.Companion.DEFERRED_REPLAY_TIMEOUT_MS
+import com.boxlabs.hexdroid.IrcViewModel.Companion.LOG_GAP_LINE
 import com.boxlabs.hexdroid.IrcViewModel.Companion.LOG_REORDER_WINDOW_MS
 import com.boxlabs.hexdroid.IrcViewModel.Companion.MAX_DEFERRED_REPLAYS
 import com.boxlabs.hexdroid.IrcViewModel.Companion.MAX_PENDING_OWN_ECHOES
@@ -575,15 +576,17 @@ internal fun IrcViewModel.ensureBuffer(key: String) {
                 loaded.filter { it.timeMs <= loadStartMs - 2_000L }.maxOfOrNull { it.timeMs }
                     ?.let { loggedBeforeConnectMs.merge(liveKey, it, ::maxOf) }
                 var blockAdded = false
+                var restoredGaps = emptyMap<Long, HistoryGap>()
                 _state.update { st ->
                     blockAdded = false
+                    restoredGaps = emptyMap()
                     val buf = st.buffers[liveKey] ?: return@update st
 
                     // Lines stamped near the load start are from the session already on
                     // screen, not from a previous one.
-                    val fromPreviousSession = settleLogOrder(
+                    val (fromPreviousSession, gaps) = restoreLogGaps(settleLogOrder(
                         loaded.filter { it.timeMs <= loadStartMs - 2_000L }
-                    )
+                    ))
                     if (fromPreviousSession.isEmpty()) return@update st
 
                     // One block, in the order it was read, placed where its newest line
@@ -605,9 +608,19 @@ internal fun IrcViewModel.ensureBuffer(key: String) {
                             merged.log
                         }
 
-                    st.copy(buffers = st.buffers + (liveKey to buf.copy(log = withDivider)))
+                    // Only gaps whose marker survived deduplication.
+                    if (gaps.isNotEmpty()) {
+                        val held = withDivider.messages.mapTo(HashSet()) { it.id }
+                        restoredGaps = gaps.filterKeys { it in held }
+                    }
+
+                    st.copy(buffers = st.buffers + (liveKey to buf.copy(
+                        log = withDivider,
+                        historyGaps = buf.historyGaps + restoredGaps.keys,
+                    )))
                 }
                 if (blockAdded) scrollbackFloorMs.merge(liveKey, newestLogged, ::maxOf)
+                historyGaps.putAll(restoredGaps)
             }
         } finally {
             // However the read ended, the buffer is no longer waiting on it. A newer read
@@ -618,11 +631,57 @@ internal fun IrcViewModel.ensureBuffer(key: String) {
                 if (current === load) scrollbackLoads.remove(k)
                 if (current === load || current == null) {
                     flushDeferredReplays(k)
-                    runPendingJoinCatchup(k)
+                    runPendingCatchup(k)
                 }
             }
         }
     }
+}
+
+/** How many recently opened buffers keep scrollback held beyond the cap. */
+private const val KEEP_RECENT_BUFFERS = 4
+
+/**
+ * Record that [key] was opened. When a buffer drops out of the recent few, buffers outside them
+ * are trimmed back to the scrollback setting.
+ */
+internal fun IrcViewModel.noteBufferViewed(key: String) {
+    val keep = synchronized(recentlyViewed) {
+        val known = recentlyViewed.remove(key)
+        recentlyViewed.addLast(key)
+        if (known) return
+        while (recentlyViewed.size > KEEP_RECENT_BUFFERS) recentlyViewed.removeFirst()
+        recentlyViewed.toSet()
+    }
+    compactScrollback(keep)
+}
+
+/**
+ * Trim every buffer outside [keep] and the selected one back to the scrollback setting, releasing
+ * lines read from logs or paged in from the server beyond it. The next request for older history
+ * starts from the oldest line still held. Buffers still loading are left alone.
+ */
+internal fun IrcViewModel.compactScrollback(keep: Set<String>) {
+    val trimmed = HashSet<String>()
+    _state.update { st ->
+        trimmed.clear()
+        val baseCap = st.settings.maxScrollbackLines.coerceIn(100, 5000)
+        var buffers = st.buffers
+        for ((key, buf) in st.buffers) {
+            if (key in keep || key == st.selectedBuffer) continue
+            if (key in scrollbackLoads || buf.historyLoading || chatHistory.isBackfilling(key)) continue
+            val log = buf.log.compacted(baseCap)
+            if (log === buf.log) continue
+            val dropped = log.messages.size < buf.messages.size
+            if (dropped) trimmed += key
+            buffers = buffers + (key to buf.copy(
+                log = log,
+                historyExhausted = buf.historyExhausted && !dropped,
+            ))
+        }
+        if (buffers === st.buffers) st else st.copy(buffers = buffers)
+    }
+    trimmed.forEach { historyAnchors.remove(it); historyStalls.remove(it) }
 }
 
 /**
@@ -631,18 +690,50 @@ internal fun IrcViewModel.ensureBuffer(key: String) {
  * bouncer's playback is written after the join and topic lines that came before it. A line
  * moves back past status lines however far, but past chat lines only within
  * [LOG_REORDER_WINDOW_MS], so a clock change such as the end of daylight saving, which
- * repeats an hour of local times, keeps the conversation in the order the file has.
+ * repeats an hour of local times, keeps the conversation in the order the file has. A gap
+ * line goes wherever its time puts it, since it's written after the page it sits above.
  */
 internal fun IrcViewModel.settleLogOrder(lines: List<UiMessage>): List<UiMessage> {
     val out = ArrayList<UiMessage>(lines.size)
     for (m in lines) {
+        val gapLine = isLogGapLine(m)
         var at = out.size
         while (at > 0 && out[at - 1].timeMs > m.timeMs &&
-            (out[at - 1].timeMs - m.timeMs <= LOG_REORDER_WINDOW_MS || out[at - 1].from == null)
+            (gapLine || out[at - 1].timeMs - m.timeMs <= LOG_REORDER_WINDOW_MS || out[at - 1].from == null)
         ) at--
         out.add(at, m)
     }
     return out
+}
+
+/** True for a [LOG_GAP_LINE] read back from a log. */
+internal fun isLogGapLine(m: UiMessage): Boolean = m.from == null && m.text == LOG_GAP_LINE
+
+/**
+ * Turn the gap lines an earlier session wrote into [lines] back into gap markers, each spanning
+ * from the last message before it to the first after it, and return them with their gaps by
+ * marker id. A gap line with no message on one side is dropped: the gap lies beyond what was
+ * read, where paging back reaches it.
+ */
+internal fun IrcViewModel.restoreLogGaps(lines: List<UiMessage>): Pair<List<UiMessage>, Map<Long, HistoryGap>> {
+    if (lines.none { isLogGapLine(it) }) return lines to emptyMap()
+    val text = appContext.getString(R.string.vm_history_gap)
+    val out = ArrayList<UiMessage>(lines.size)
+    val gaps = HashMap<Long, HistoryGap>()
+    var lastMessage: UiMessage? = null
+    for ((i, m) in lines.withIndex()) {
+        if (!isLogGapLine(m)) {
+            out.add(m)
+            if (m.from != null) lastMessage = m
+            continue
+        }
+        val before = lastMessage ?: continue
+        val after = (i + 1 until lines.size).firstNotNullOfOrNull { j -> lines[j].takeIf { it.from != null } } ?: continue
+        out.add(m.copy(text = text))
+        // A log stamps to the second, so the far end reaches to the end of its second.
+        gaps[m.id] = HistoryGap(HistoryAnchor(before.timeMs, null), HistoryAnchor(after.timeMs + 999L, null))
+    }
+    return out to gaps
 }
 
 /**
@@ -669,7 +760,7 @@ internal fun IrcViewModel.armDeferredReplayTimeout(key: String) {
         deferredReplayTimeouts.remove(key)
         scrollbackLoads.remove(key)
         flushDeferredReplays(key)
-        runPendingJoinCatchup(key)
+        runPendingCatchup(key)
     }
 }
 
@@ -750,10 +841,10 @@ internal fun IrcViewModel.renameBufferState(from: String, to: String) {
         if (dividerAfterFlush.remove(to)) flushTrailingDivider(to)
     }
     scrollbackFloorMs.remove(from)?.let { scrollbackFloorMs.merge(to, it, ::maxOf) }
-    catchupCursor.remove(from)?.let { catchupCursor[to] = it }
+    catchupSince.remove(from)?.let { catchupSince[to] = it }
     joinStartId.remove(from)?.let { joinStartId[to] = it }
     leftChannelAtMs.remove(from)?.let { leftChannelAtMs[to] = it }
-    pendingJoinCatchups.remove(from)?.let { pendingJoinCatchups[to] = it }
+    pendingCatchups.remove(from)?.let { pendingCatchups[to] = it }
     lastLoggedServerMs.remove(from)?.let { lastLoggedServerMs.merge(to, it, ::maxOf) }
     loggedBeforeConnectMs.remove(from)?.let { loggedBeforeConnectMs.merge(to, it, ::maxOf) }
     recentSelfSends.remove(from)?.let { moving ->
@@ -787,15 +878,15 @@ internal fun IrcViewModel.removeBuffer(key: String) {
     dropPendingReactions(key)
     joinStartId.remove(key)
     leftChannelAtMs.remove(key)
-    catchupCursor.remove(key)
-    pendingJoinCatchups.remove(key)
+    catchupSince.remove(key)
+    pendingCatchups.remove(key)
+    _state.value.buffers[key]?.historyGaps?.forEach { historyGaps.remove(it) }
     dropDeferredReplays(key)
     lastLoggedServerMs.remove(key)
     loggedBeforeConnectMs.remove(key)
     historyAnchors.remove(key)
+    historyStalls.remove(key)
     sessionFirstLive.remove(key)
-    catchupAnchorMs.remove(key)
-    gapMarkers.remove(key)
     chatHistory.forget(key)
     draftStore.clear(key)
     run {
@@ -1190,7 +1281,6 @@ internal fun IrcViewModel.append(
     // part in unread counts, logging or notifications. After the self-echo check, not
     // before: a page reaching back to the user's own recent lines needs the tracker.
     // Suppressed messages still count toward the page length.
-    if (isHistory) chatHistory.noteCatchupLine(bufferKey, msg)
     if (isHistory && chatHistory.collect(bufferKey, msg, isSelfEchoReplayDuplicate, isChathistoryContext)) return
 
     // A stale live line is treated as history is: quiet unless the user asked otherwise.
@@ -1200,12 +1290,16 @@ internal fun IrcViewModel.append(
     val floorMs = scrollbackFloorMs[bufferKey]
 
     var msgWasDuplicate = false
+    // While the user has paged back, the buffer grows rather than dropping the older lines
+    // they're reading, which the next page would otherwise skip.
+    val pagedBack = historyAnchors.containsKey(bufferKey)
     _state.update { st: UiState ->
         msgWasDuplicate = false
         val buf = st.buffers[bufferKey] ?: UiBuffer(bufferKey)
         val cap = st.settings.maxScrollbackLines.coerceIn(100, 5000)
 
-        val result = buf.log.insert(
+        val base = if (pagedBack) buf.log.grownBy(1, ChatHistoryController.MAX_BACKFILL_EXTRA) else buf.log
+        val result = base.insert(
             msg = msg,
             origin = origin,
             cap = cap,
@@ -1218,8 +1312,9 @@ internal fun IrcViewModel.append(
         // A rejected message leaves its identity behind for a third-route copy.
         if (result is BufferLog.Insert.Duplicate) {
             msgWasDuplicate = true
-            if (result.log === buf.log) return@update st
-            return@update st.copy(buffers = st.buffers + (bufferKey to buf.copy(log = result.log)))
+            if (result.log === base) return@update st
+            val kept = result.log.copy(extraCapacity = buf.log.extraCapacity)
+            return@update st.copy(buffers = st.buffers + (bufferKey to buf.copy(log = kept)))
         }
 
 

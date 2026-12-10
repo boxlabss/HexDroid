@@ -12,6 +12,41 @@
     <string name="welcome_nick_error_empty">Нік не може бути порожнім</string>
     <string name="welcome_nick_error_invalid">Нік містить недопустимі символи</string>
     <string name="welcome_nick_error_long">Нік має містити не більше 16 символів</string>
+    <string name="setup_step">Крок %1$d з %2$d</string>
+    <string name="setup_topics_title">Що вас цікавить?</string>
+    <string name="setup_topics_subtitle">Виберіть кілька тем, і ми запропонуємо канали, до яких можна приєднатися.</string>
+    <string name="setup_topics_loading">Завантаження пропозицій…</string>
+    <string name="setup_topics_unavailable">Зараз не вдається завантажити пропозиції. Ви можете пропустити цей крок і знайти канали пізніше в розділі «Мережі».</string>
+    <string name="setup_channels_title">Запропоновані канали</string>
+    <string name="setup_channels_subtitle">Позначте канали, до яких хочете приєднатися. Будь-який з них можна залишити пізніше.</string>
+    <string name="setup_channel_users">Користувачів: %1$s</string>
+    <string name="setup_topic_show_all">Показати всі (%1$d)</string>
+    <string name="setup_finish">Готово</string>
+    <string name="setup_finish_count">Готово (вибрано: %1$d)</string>
+    <string name="discover_title">Знайти канали</string>
+    <string name="discover_join_count">Приєднатися (%1$d)</string>
+    <string name="discover_search_hint">Пошук каналів</string>
+    <string name="discover_search_clear">Очистити пошук</string>
+    <string name="discover_searching">Пошук…</string>
+    <string name="discover_no_results">Канали не знайдено. Спробуйте інше слово.</string>
+    <string name="discover_search_failed">Пошук зараз недоступний.</string>
+    <string name="discover_load_more">Завантажити ще</string>
+    <string name="discover_results_count">Результатів: %1$s</string>
+    <string name="discover_added">Додано</string>
+    <string name="topic_chat">Спілкування</string>
+    <string name="topic_linux">Linux</string>
+    <string name="topic_programming">Програмування</string>
+    <string name="topic_gaming">Ігри</string>
+    <string name="topic_music">Музика і радіо</string>
+    <string name="topic_anime">Аніме і манга</string>
+    <string name="topic_retro">Ретрокомп’ютери</string>
+    <string name="topic_security">Безпека і приватність</string>
+    <string name="topic_science">Наука і космос</string>
+    <string name="topic_sports">Спорт</string>
+    <string name="topic_movies">Фільми і серіали</string>
+    <string name="topic_books">Книги і письмо</string>
+    <string name="topic_news">Новини</string>
+    <string name="topic_help">Допомога з IRC</string>
 
     <!-- Common / Navigation -->
     <string name="back">Назад</string>
@@ -453,6 +488,21 @@
     <string name="networks_move_up">Перемістити вгору</string>
     <string name="networks_move_down">Перемістити вниз</string>
     <string name="networks_empty_detail">Виберіть мережу, щоб побачити її відомості</string>
+    <string name="networks_open">Відкрити</string>
+    <string name="networks_summary">Підключено: %1$d з %2$d</string>
+    <string name="networks_section_favourites">Улюблені</string>
+    <string name="networks_section_other">Інші мережі</string>
+    <string name="networks_search">Пошук мереж</string>
+    <string name="networks_search_empty">Немає відповідних мереж</string>
+    <string name="networks_info_server">Сервер</string>
+    <string name="networks_info_security">Безпека</string>
+    <string name="networks_info_tls">Шифрування (TLS)</string>
+    <string name="networks_info_plaintext">Без шифрування</string>
+    <string name="networks_info_account">Акаунт</string>
+    <string name="networks_info_lag">Затримка</string>
+    <string name="networks_info_lag_ms">%1$d мс</string>
+    <string name="networks_info_proxy">Проксі</string>
+    <string name="networks_info_bouncer">Bouncer</string>
 
     <!-- Channel / List screen -->
     <string name="list_channels_title">Канали</string>
@@ -469,7 +519,6 @@
     <string name="chat_quiets_title">Заглушення</string>
     <string name="chat_except_title">Винятки</string>
     <string name="chat_invex_title">Invex</string>
-    <string name="chat_text_formatting">Форматування тексту</string>
     <string name="chat_send_message">Надіслати повідомлення</string>
     <string name="chat_user_list">Список користувачів</string>
     <string name="chat_drag_reorder">Перетягніть, щоб змінити порядок</string>
@@ -680,6 +729,10 @@
     <string name="setting_image_previews_desc">Дозволити попередній перегляд зображень і посилань YouTube, надісланих у чат. Посилання Twitter/X розпізнаються через fxtwitter.com - перегляд не відбувається автоматично.</string>
     <string name="setting_previews_wifi_only">Лише Wi-Fi</string>
     <string name="setting_previews_wifi_only_desc">Завантажувати перегляди лише за підключення до Wi-Fi, щоб не витрачати мобільні дані.</string>
+    <string name="setting_media_cache">Кеш</string>
+    <string name="setting_media_cache_size">Кешовані файли займають %1$s</string>
+    <string name="setting_media_cache_desc">Перегляди зображень і файли відеоплеєра. Їхній розмір обмежено, за потреби вони завантажуються знову.</string>
+    <string name="setting_media_cache_clear">Очистити кеш</string>
     <string name="theme_system_default">Системна</string>
     <string name="settings_export_backup">Експортувати резервну копію</string>
     <string name="settings_restore_backup">Відновити з резервної копії</string>
@@ -1519,7 +1572,7 @@
     <string name="vm_ev_message_deleted">(повідомлення видалив %1$s)</string>
     <string name="vm_ev_message_deleted_reason">(повідомлення видалив %1$s: %2$s)</string>
     <string name="vm_history_divider">── Історія чату • Останнє повідомлення: %1$s ──</string>
-    <string name="vm_history_gap">── Деяких старіших повідомлень досі бракує. Відкрийте цю розмову знову, щоб продовжити їх завантаження ──</string>
+    <string name="vm_history_gap">Тут бракує повідомлень. Натисніть, щоб завантажити їх</string>
 
     <!-- IrcViewModel: notifications -->
     <string name="vm_notif_networks">Мережі (%1$d): %2$s</string>
@@ -1971,6 +2024,11 @@
     <string name="emoji_objects">Предмети</string>
     <string name="emoji_symbols">Символи</string>
     <string name="emoji_flags">Прапори</string>
+    <string name="composer_tab_emoji">Емодзі</string>
+    <string name="composer_tab_format">Форматування</string>
+    <string name="composer_cd_picker">Форматування, емодзі та завантаження файлів</string>
+    <string name="chat_fmt_applies_selection">Застосовується до виділеного тексту</string>
+    <string name="chat_fmt_applies_next">Застосовується до того, що ви введете далі</string>
     <string name="menu_mentions">Згадки</string>
     <string name="menu_mentions_count">Згадки (%1$d)</string>
     <string name="mentions_title">Згадки</string>

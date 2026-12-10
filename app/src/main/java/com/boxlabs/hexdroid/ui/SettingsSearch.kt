@@ -150,6 +150,8 @@ val SETTINGS_SEARCH_INDEX: List<SettingsSearchEntry> = listOf(
         descRes = R.string.setting_link_previews_desc, keywords = "link preview title page website url"),
     SettingsSearchEntry(R.string.setting_previews_wifi_only, SettingsCategory.MEDIA,
         descRes = R.string.setting_previews_wifi_only_desc, keywords = "wifi mobile data preview"),
+    SettingsSearchEntry(R.string.setting_media_cache, SettingsCategory.MEDIA,
+        descRes = R.string.setting_media_cache_desc, keywords = "cache storage space clear memory"),
 
     // Aliases
     SettingsSearchEntry(R.string.settings_custom_aliases, SettingsCategory.ALIASES,

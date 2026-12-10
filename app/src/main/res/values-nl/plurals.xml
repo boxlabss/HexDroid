@@ -60,4 +60,15 @@
         <item quantity="one">%1$d bestand uploaden…</item>
         <item quantity="other">%1$d bestanden uploaden…</item>
     </plurals>
+
+
+    <!-- Networks list: open channels and unseen mentions on a network. -->
+    <plurals name="networks_channel_count">
+        <item quantity="one">%1$d kanaal</item>
+        <item quantity="other">%1$d kanalen</item>
+    </plurals>
+    <plurals name="networks_mentions">
+        <item quantity="one">%1$d vermelding</item>
+        <item quantity="other">%1$d vermeldingen</item>
+    </plurals>
 </resources>

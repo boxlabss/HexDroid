@@ -13,6 +13,44 @@
     <string name="welcome_nick_error_invalid">Nickname contains invalid characters</string>
     <string name="welcome_nick_error_long">Nickname must be 16 characters or fewer</string>
 
+    <!-- Setup: topics and suggested channels -->
+    <string name="setup_suggested_by_netsplit" translatable="false">Provided by netsplit.de</string>
+    <string name="setup_step">Step %1$d of %2$d</string>
+    <string name="setup_topics_title">What are you into?</string>
+    <string name="setup_topics_subtitle">Pick a few topics and we\'ll suggest channels to join.</string>
+    <string name="setup_topics_loading">Loading suggestions…</string>
+    <string name="setup_topics_unavailable">Suggestions can\'t be loaded right now. You can skip this step and find channels later from Networks.</string>
+    <string name="setup_channels_title">Suggested channels</string>
+    <string name="setup_channels_subtitle">Tick the channels you\'d like to join. You can leave any of them later.</string>
+    <string name="setup_channel_users">Users: %1$s</string>
+    <string name="setup_topic_show_all">Show all %1$d</string>
+    <string name="setup_finish">Finish</string>
+    <string name="setup_finish_count">Finish (%1$d selected)</string>
+    <string name="discover_title">Find channels</string>
+    <string name="discover_join_count">Join (%1$d)</string>
+    <string name="discover_search_hint">Search channels</string>
+    <string name="discover_search_clear">Clear search</string>
+    <string name="discover_searching">Searching…</string>
+    <string name="discover_no_results">No channels found. Try another word.</string>
+    <string name="discover_search_failed">Search isn\'t available right now.</string>
+    <string name="discover_load_more">Load more</string>
+    <string name="discover_results_count">Results: %1$s</string>
+    <string name="discover_added">Added</string>
+    <string name="topic_chat">Chat and hang out</string>
+    <string name="topic_linux">Linux</string>
+    <string name="topic_programming">Programming</string>
+    <string name="topic_gaming">Gaming</string>
+    <string name="topic_music">Music and radio</string>
+    <string name="topic_anime">Anime and manga</string>
+    <string name="topic_retro">Retro computing</string>
+    <string name="topic_security">Security and privacy</string>
+    <string name="topic_science">Science and space</string>
+    <string name="topic_sports">Sport</string>
+    <string name="topic_movies">Films and TV</string>
+    <string name="topic_books">Books and writing</string>
+    <string name="topic_news">News</string>
+    <string name="topic_help">IRC help</string>
+
     <!-- Common / Navigation -->
     <string name="back">Back</string>
     <string name="cancel">Cancel</string>
@@ -455,6 +493,21 @@
     <string name="networks_move_up">Move up</string>
     <string name="networks_move_down">Move down</string>
     <string name="networks_empty_detail">Choose a network to see its details</string>
+    <string name="networks_open">Open</string>
+    <string name="networks_summary">%1$d of %2$d connected</string>
+    <string name="networks_section_favourites">Favourites</string>
+    <string name="networks_section_other">Other networks</string>
+    <string name="networks_search">Search networks</string>
+    <string name="networks_search_empty">No networks match</string>
+    <string name="networks_info_server">Server</string>
+    <string name="networks_info_security">Security</string>
+    <string name="networks_info_tls">Encrypted (TLS)</string>
+    <string name="networks_info_plaintext">Not encrypted</string>
+    <string name="networks_info_account">Account</string>
+    <string name="networks_info_lag">Lag</string>
+    <string name="networks_info_lag_ms">%1$d ms</string>
+    <string name="networks_info_proxy">Proxy</string>
+    <string name="networks_info_bouncer">Bouncer</string>
 
     <!-- Channel / List screen -->
     <string name="list_channels_title">Channels</string>
@@ -471,7 +524,6 @@
     <string name="chat_quiets_title">Quiets</string>
     <string name="chat_except_title">Except</string>
     <string name="chat_invex_title">Invex</string>
-    <string name="chat_text_formatting">Text formatting</string>
     <string name="chat_send_message">Send message</string>
     <string name="chat_user_list">User list</string>
     <string name="chat_drag_reorder">Drag to reorder</string>
@@ -682,6 +734,10 @@
     <string name="setting_image_previews_desc">Allow previews for images and YouTube links posted in chat. Twitter/X links are resolved via fxtwitter.com - Previews are not automatic.</string>
     <string name="setting_previews_wifi_only">Wi-Fi only</string>
     <string name="setting_previews_wifi_only_desc">Only load previews when connected to Wi-Fi to avoid using mobile data.</string>
+    <string name="setting_media_cache">Cache</string>
+    <string name="setting_media_cache_size">Cached files use %1$s</string>
+    <string name="setting_media_cache_desc">Image previews and the video player\'s files. They stay within a size limit and download again when needed.</string>
+    <string name="setting_media_cache_clear">Clear cache</string>
     <string name="theme_system_default">System default</string>
     <string name="settings_export_backup">Export backup</string>
     <string name="settings_restore_backup">Restore backup</string>
@@ -1523,7 +1579,7 @@
     <string name="vm_ev_message_deleted">(message deleted by %1$s)</string>
     <string name="vm_ev_message_deleted_reason">(message deleted by %1$s: %2$s)</string>
     <string name="vm_history_divider">── Chat history • Last message: %1$s ──</string>
-    <string name="vm_history_gap">── Some older messages are still missing. Reopen this conversation to keep loading them ──</string>
+    <string name="vm_history_gap">Some messages are missing here. Tap to load them</string>
 
     <!-- IrcViewModel: notifications -->
     <string name="vm_notif_networks">%1$d networks: %2$s</string>
@@ -1973,6 +2029,11 @@
     <string name="emoji_objects">Objects</string>
     <string name="emoji_symbols">Symbols</string>
     <string name="emoji_flags">Flags</string>
+    <string name="composer_tab_emoji">Emoji</string>
+    <string name="composer_tab_format">Formatting</string>
+    <string name="composer_cd_picker">Formatting, emoji and uploads</string>
+    <string name="chat_fmt_applies_selection">Applies to the selected text</string>
+    <string name="chat_fmt_applies_next">Applies to what you type next</string>
     <string name="menu_mentions">Mentions</string>
     <string name="menu_mentions_count">Mentions (%1$d)</string>
     <string name="mentions_title">Mentions</string>

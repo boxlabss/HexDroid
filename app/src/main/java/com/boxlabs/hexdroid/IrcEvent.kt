@@ -356,6 +356,10 @@ data class Notice(
         val isHistory: Boolean = false,
     ) : IrcEvent()
 
+    // On the membership events below, [inReplayBatch]: the line came inside a CHATHISTORY or
+    // playback batch, rather than being taken for history by its timestamp. [collapsed]: part
+    // of a netsplit or netjoin summed up in one line, so it updates member lists but prints nothing.
+
     data class Joined(val channel: String, val nick: String, val userHost: String? = null, val timeMs: Long? = null, val isHistory: Boolean = false,
         /** IRCv3 extended-join: services account name sent in JOIN params[1], or null if not logged in ("*"). */
         val account: String? = null,
@@ -363,8 +367,18 @@ data class Notice(
         val realname: String? = null,
         /** For our own live join: the key we sent with the JOIN, or null if none. */
         val key: String? = null,
+        val inReplayBatch: Boolean = false,
+        val collapsed: Boolean = false,
     ) : IrcEvent()
-    data class Parted(val channel: String, val nick: String, val userHost: String? = null, val reason: String?, val timeMs: Long? = null, val isHistory: Boolean = false) : IrcEvent()
+    data class Parted(
+        val channel: String,
+        val nick: String,
+        val userHost: String? = null,
+        val reason: String?,
+        val timeMs: Long? = null,
+        val isHistory: Boolean = false,
+        val inReplayBatch: Boolean = false,
+    ) : IrcEvent()
     /**
      * [historyChannel] is set only for a QUIT replayed inside a CHATHISTORY batch, naming the
      * channel that batch was for.
@@ -376,6 +390,8 @@ data class Notice(
         val timeMs: Long? = null,
         val isHistory: Boolean = false,
         val historyChannel: String? = null,
+        val inReplayBatch: Boolean = false,
+        val collapsed: Boolean = false,
     ) : IrcEvent()
 
     data class Kicked(
@@ -385,7 +401,8 @@ data class Notice(
         val byHost: String? = null,
         val reason: String? = null,
         val timeMs: Long? = null,
-        val isHistory: Boolean = false
+        val isHistory: Boolean = false,
+        val inReplayBatch: Boolean = false,
     ) : IrcEvent()
 
     // Names list items may include prefixes (@,+,%,&,~)
@@ -727,11 +744,14 @@ data class Notice(
      * @param lines how many lines the batch carried, whatever their type. This is what "the
      *   server returned an empty batch" means: counting only the lines that become visible
      *   messages reads a batch of nothing but JOIN and PART events as empty.
+     * @param oldest the earliest line the batch carried, whatever its type, where the next
+     *   page back starts. Null when no line carried a server-time.
      */
     data class HistoryBatchEnd(
         val target: String,
         val label: String? = null,
         val lines: Int = 0,
+        val oldest: HistoryAnchor? = null,
     ) : IrcEvent()
 
     /**

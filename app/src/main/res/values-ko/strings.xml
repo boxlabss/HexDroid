@@ -12,6 +12,41 @@
     <string name="welcome_nick_error_empty">닉네임을 입력해주세요</string>
     <string name="welcome_nick_error_invalid">닉네임에 잘못된 문자가 포함되어 있습니다</string>
     <string name="welcome_nick_error_long">닉네임은 16자 이내여야 합니다</string>
+    <string name="setup_step">%2$d단계 중 %1$d단계</string>
+    <string name="setup_topics_title">어떤 것에 관심이 있나요?</string>
+    <string name="setup_topics_subtitle">주제를 몇 개 고르면 참여할 만한 채널을 추천해 드립니다.</string>
+    <string name="setup_topics_loading">추천을 불러오는 중…</string>
+    <string name="setup_topics_unavailable">지금은 추천을 불러올 수 없습니다. 이 단계를 건너뛰고 나중에 네트워크에서 채널을 찾을 수 있습니다.</string>
+    <string name="setup_channels_title">추천 채널</string>
+    <string name="setup_channels_subtitle">참여할 채널을 선택하세요. 언제든지 나갈 수 있습니다.</string>
+    <string name="setup_channel_users">사용자: %1$s</string>
+    <string name="setup_topic_show_all">%1$d개 모두 보기</string>
+    <string name="setup_finish">완료</string>
+    <string name="setup_finish_count">완료 (%1$d개 선택)</string>
+    <string name="discover_title">채널 찾기</string>
+    <string name="discover_join_count">참여 (%1$d)</string>
+    <string name="discover_search_hint">채널 검색</string>
+    <string name="discover_search_clear">검색어 지우기</string>
+    <string name="discover_searching">검색 중…</string>
+    <string name="discover_no_results">채널을 찾을 수 없습니다. 다른 단어로 검색해 보세요.</string>
+    <string name="discover_search_failed">지금은 검색을 사용할 수 없습니다.</string>
+    <string name="discover_load_more">더 불러오기</string>
+    <string name="discover_results_count">결과: %1$s개</string>
+    <string name="discover_added">추가됨</string>
+    <string name="topic_chat">잡담과 친목</string>
+    <string name="topic_linux">리눅스</string>
+    <string name="topic_programming">프로그래밍</string>
+    <string name="topic_gaming">게임</string>
+    <string name="topic_music">음악과 라디오</string>
+    <string name="topic_anime">애니메이션과 만화</string>
+    <string name="topic_retro">레트로 컴퓨팅</string>
+    <string name="topic_security">보안과 개인정보</string>
+    <string name="topic_science">과학과 우주</string>
+    <string name="topic_sports">스포츠</string>
+    <string name="topic_movies">영화와 TV</string>
+    <string name="topic_books">책과 글쓰기</string>
+    <string name="topic_news">뉴스</string>
+    <string name="topic_help">IRC 도움말</string>
 
     <!-- Common / Navigation -->
     <string name="back">뒤로</string>
@@ -453,6 +488,21 @@
     <string name="networks_move_up">위로 이동</string>
     <string name="networks_move_down">아래로 이동</string>
     <string name="networks_empty_detail">네트워크를 선택하면 세부 정보가 표시됩니다</string>
+    <string name="networks_open">열기</string>
+    <string name="networks_summary">%2$d개 중 %1$d개 연결됨</string>
+    <string name="networks_section_favourites">즐겨찾기</string>
+    <string name="networks_section_other">기타 네트워크</string>
+    <string name="networks_search">네트워크 검색</string>
+    <string name="networks_search_empty">일치하는 네트워크가 없습니다</string>
+    <string name="networks_info_server">서버</string>
+    <string name="networks_info_security">보안</string>
+    <string name="networks_info_tls">암호화됨 (TLS)</string>
+    <string name="networks_info_plaintext">암호화되지 않음</string>
+    <string name="networks_info_account">계정</string>
+    <string name="networks_info_lag">지연</string>
+    <string name="networks_info_lag_ms">%1$d ms</string>
+    <string name="networks_info_proxy">프록시</string>
+    <string name="networks_info_bouncer">바운서</string>
 
     <!-- Channel / List screen -->
     <string name="list_channels_title">채널</string>
@@ -469,7 +519,6 @@
     <string name="chat_quiets_title">침묵</string>
     <string name="chat_except_title">예외</string>
     <string name="chat_invex_title">초대 예외</string>
-    <string name="chat_text_formatting">텍스트 서식</string>
     <string name="chat_send_message">메시지 보내기</string>
     <string name="chat_user_list">사용자 목록</string>
     <string name="chat_drag_reorder">드래그하여 순서 변경</string>
@@ -680,6 +729,10 @@
     <string name="setting_image_previews_desc">채팅에 게시된 이미지와 YouTube 링크의 미리보기를 허용합니다. Twitter/X 링크는 fxtwitter.com을 통해 확인됩니다 - 미리보기는 자동으로 표시되지 않습니다.</string>
     <string name="setting_previews_wifi_only">Wi-Fi만 사용</string>
     <string name="setting_previews_wifi_only_desc">모바일 데이터 사용을 방지하기 위해 Wi-Fi에 연결된 경우에만 미리보기를 불러옵니다.</string>
+    <string name="setting_media_cache">캐시</string>
+    <string name="setting_media_cache_size">캐시 사용량: %1$s</string>
+    <string name="setting_media_cache_desc">이미지 미리보기와 동영상 플레이어 파일입니다. 크기 제한 안에서 유지되며 필요할 때 다시 다운로드됩니다.</string>
+    <string name="setting_media_cache_clear">캐시 지우기</string>
     <string name="theme_system_default">시스템 기본값</string>
     <string name="settings_export_backup">백업 내보내기</string>
     <string name="settings_restore_backup">백업 복원</string>
@@ -1519,7 +1572,7 @@
     <string name="vm_ev_message_deleted">(%1$s이(가) 메시지를 삭제함)</string>
     <string name="vm_ev_message_deleted_reason">(%1$s이(가) 메시지를 삭제함: %2$s)</string>
     <string name="vm_history_divider">── 대화 기록 • 마지막 메시지: %1$s ──</string>
-    <string name="vm_history_gap">── 일부 이전 메시지가 아직 없습니다. 이 대화를 다시 열면 계속 불러옵니다 ──</string>
+    <string name="vm_history_gap">여기에 빠진 메시지가 있습니다. 탭하여 불러오세요</string>
 
     <!-- IrcViewModel: notifications -->
     <string name="vm_notif_networks">네트워크 %1$d개: %2$s</string>
@@ -1971,6 +2024,11 @@
     <string name="emoji_objects">사물</string>
     <string name="emoji_symbols">기호</string>
     <string name="emoji_flags">깃발</string>
+    <string name="composer_tab_emoji">이모지</string>
+    <string name="composer_tab_format">서식</string>
+    <string name="composer_cd_picker">서식, 이모지 및 업로드</string>
+    <string name="chat_fmt_applies_selection">선택한 텍스트에 적용</string>
+    <string name="chat_fmt_applies_next">다음에 입력하는 내용에 적용</string>
     <string name="menu_mentions">멘션</string>
     <string name="menu_mentions_count">멘션 (%1$d)</string>
     <string name="mentions_title">멘션</string>

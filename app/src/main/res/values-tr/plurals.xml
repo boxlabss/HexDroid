@@ -60,4 +60,15 @@
         <item quantity="one">%1$d dosya yükleniyor…</item>
         <item quantity="other">%1$d dosya yükleniyor…</item>
     </plurals>
+
+
+    <!-- Networks list: open channels and unseen mentions on a network. -->
+    <plurals name="networks_channel_count">
+        <item quantity="one">%1$d kanal</item>
+        <item quantity="other">%1$d kanal</item>
+    </plurals>
+    <plurals name="networks_mentions">
+        <item quantity="one">%1$d bahsetme</item>
+        <item quantity="other">%1$d bahsetme</item>
+    </plurals>
 </resources>

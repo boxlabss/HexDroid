@@ -12,6 +12,41 @@
     <string name="welcome_nick_error_empty">ニックネームを入力してください</string>
     <string name="welcome_nick_error_invalid">ニックネームに無効な文字が含まれています</string>
     <string name="welcome_nick_error_long">ニックネームは16文字以内にしてください</string>
+    <string name="setup_step">ステップ %1$d / %2$d</string>
+    <string name="setup_topics_title">興味のあることは？</string>
+    <string name="setup_topics_subtitle">いくつかトピックを選ぶと、参加できるチャンネルをおすすめします。</string>
+    <string name="setup_topics_loading">おすすめを読み込み中…</string>
+    <string name="setup_topics_unavailable">現在おすすめを読み込めません。この手順をスキップして、あとで「ネットワーク」からチャンネルを探せます。</string>
+    <string name="setup_channels_title">おすすめのチャンネル</string>
+    <string name="setup_channels_subtitle">参加したいチャンネルにチェックを入れてください。どのチャンネルもあとで退出できます。</string>
+    <string name="setup_channel_users">ユーザー数: %1$s</string>
+    <string name="setup_topic_show_all">すべて表示（%1$d）</string>
+    <string name="setup_finish">完了</string>
+    <string name="setup_finish_count">完了（%1$d 件選択）</string>
+    <string name="discover_title">チャンネルを探す</string>
+    <string name="discover_join_count">参加（%1$d）</string>
+    <string name="discover_search_hint">チャンネルを検索</string>
+    <string name="discover_search_clear">検索をクリア</string>
+    <string name="discover_searching">検索中…</string>
+    <string name="discover_no_results">チャンネルが見つかりません。別の言葉で試してください。</string>
+    <string name="discover_search_failed">現在検索を利用できません。</string>
+    <string name="discover_load_more">さらに読み込む</string>
+    <string name="discover_results_count">結果: %1$s 件</string>
+    <string name="discover_added">追加済み</string>
+    <string name="topic_chat">雑談・交流</string>
+    <string name="topic_linux">Linux</string>
+    <string name="topic_programming">プログラミング</string>
+    <string name="topic_gaming">ゲーム</string>
+    <string name="topic_music">音楽・ラジオ</string>
+    <string name="topic_anime">アニメ・マンガ</string>
+    <string name="topic_retro">レトロコンピューター</string>
+    <string name="topic_security">セキュリティ・プライバシー</string>
+    <string name="topic_science">科学・宇宙</string>
+    <string name="topic_sports">スポーツ</string>
+    <string name="topic_movies">映画・テレビ</string>
+    <string name="topic_books">本・執筆</string>
+    <string name="topic_news">ニュース</string>
+    <string name="topic_help">IRC ヘルプ</string>
 
     <!-- Common / Navigation -->
     <string name="back">戻る</string>
@@ -453,6 +488,21 @@
     <string name="networks_move_up">上へ移動</string>
     <string name="networks_move_down">下へ移動</string>
     <string name="networks_empty_detail">ネットワークを選ぶと詳細が表示されます</string>
+    <string name="networks_open">開く</string>
+    <string name="networks_summary">%2$d 件中 %1$d 件接続中</string>
+    <string name="networks_section_favourites">お気に入り</string>
+    <string name="networks_section_other">その他のネットワーク</string>
+    <string name="networks_search">ネットワークを検索</string>
+    <string name="networks_search_empty">一致するネットワークはありません</string>
+    <string name="networks_info_server">サーバー</string>
+    <string name="networks_info_security">セキュリティ</string>
+    <string name="networks_info_tls">暗号化 (TLS)</string>
+    <string name="networks_info_plaintext">暗号化なし</string>
+    <string name="networks_info_account">アカウント</string>
+    <string name="networks_info_lag">遅延</string>
+    <string name="networks_info_lag_ms">%1$d ms</string>
+    <string name="networks_info_proxy">プロキシ</string>
+    <string name="networks_info_bouncer">バウンサー</string>
 
     <!-- Channel / List screen -->
     <string name="list_channels_title">チャンネル</string>
@@ -469,7 +519,6 @@
     <string name="chat_quiets_title">クワイエット</string>
     <string name="chat_except_title">例外</string>
     <string name="chat_invex_title">招待例外</string>
-    <string name="chat_text_formatting">テキスト書式</string>
     <string name="chat_send_message">メッセージを送信</string>
     <string name="chat_user_list">ユーザーリスト</string>
     <string name="chat_drag_reorder">ドラッグして並べ替え</string>
@@ -680,6 +729,10 @@
     <string name="setting_image_previews_desc">チャットに投稿された画像や YouTube リンクのプレビューを許可します。Twitter/X のリンクは fxtwitter.com を通じて解決されます - プレビューは自動では表示されません。</string>
     <string name="setting_previews_wifi_only">Wi-Fiのみ</string>
     <string name="setting_previews_wifi_only_desc">モバイルデータの消費を避けるため、Wi-Fi接続時のみプレビューを読み込みます。</string>
+    <string name="setting_media_cache">キャッシュ</string>
+    <string name="setting_media_cache_size">キャッシュの使用量: %1$s</string>
+    <string name="setting_media_cache_desc">画像プレビューと動画プレーヤーのファイルです。サイズは上限内に保たれ、必要に応じて再ダウンロードされます。</string>
+    <string name="setting_media_cache_clear">キャッシュを消去</string>
     <string name="theme_system_default">システムデフォルト</string>
     <string name="settings_export_backup">バックアップをエクスポート</string>
     <string name="settings_restore_backup">バックアップを復元</string>
@@ -1519,7 +1572,7 @@
     <string name="vm_ev_message_deleted">(%1$s がメッセージを削除しました)</string>
     <string name="vm_ev_message_deleted_reason">(%1$s がメッセージを削除しました: %2$s)</string>
     <string name="vm_history_divider">── チャット履歴 • 最後のメッセージ: %1$s ──</string>
-    <string name="vm_history_gap">── 古いメッセージの一部がまだありません。この会話を開き直すと引き続き読み込みます ──</string>
+    <string name="vm_history_gap">ここに抜けているメッセージがあります。タップして読み込みます</string>
 
     <!-- IrcViewModel: notifications -->
     <string name="vm_notif_networks">ネットワーク %1$d 件: %2$s</string>
@@ -1971,6 +2024,11 @@
     <string name="emoji_objects">物</string>
     <string name="emoji_symbols">記号</string>
     <string name="emoji_flags">旗</string>
+    <string name="composer_tab_emoji">絵文字</string>
+    <string name="composer_tab_format">書式</string>
+    <string name="composer_cd_picker">書式、絵文字、アップロード</string>
+    <string name="chat_fmt_applies_selection">選択したテキストに適用</string>
+    <string name="chat_fmt_applies_next">次に入力する文字に適用</string>
     <string name="menu_mentions">メンション</string>
     <string name="menu_mentions_count">メンション (%1$d)</string>
     <string name="mentions_title">メンション</string>

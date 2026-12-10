@@ -1054,6 +1054,9 @@ class IrcClient(val config: IrcConfig) {
     /** Lines seen so far inside each open chathistory batch, keyed by batch id. */
     private val chathistoryBatchLines = mutableMapOf<String, Int>()
 
+    /** The earliest line of each open chathistory batch, by server-time. */
+    private val chathistoryBatchOldest = mutableMapOf<String, HistoryAnchor>()
+
     /**
      * Target channel of each open playback batch. A replayed QUIT carries no channel of its
      * own (QUIT never does), and the live path infers the affected channels from the current
@@ -1087,8 +1090,11 @@ class IrcClient(val config: IrcConfig) {
     /** Open netsplit/netjoin batch IDs → "netsplit" / "netjoin". */
     internal val openNetsplitBatches = mutableMapOf<String, String>()
 
-    /** Buffered JOIN/QUIT lines per netsplit batch ID, used to collapse the events on close. */
+    /** JOIN/QUIT lines per netsplit batch ID, counted for the summary line on close. */
     internal val netsplitBuffer = mutableMapOf<String, MutableList<IrcMessage>>()
+
+    /** The servers each open netsplit/netjoin batch names. */
+    private val netsplitServers = mutableMapOf<String, List<String>>()
 
     /**
      * An open multiline batch: its target, the BATCH command's tags (authoritative for the merged
@@ -1175,6 +1181,11 @@ class IrcClient(val config: IrcConfig) {
         if (!chathistoryBatchTargets.containsKey(batch)) return
         if (tags.containsKey("draft/chathistory-context")) return
         chathistoryBatchLines[batch] = (chathistoryBatchLines[batch] ?: 0) + 1
+        // Every line marks how far the page reaches, events included.
+        val timeMs = parseServerTimeMs(tags) ?: return
+        val here = HistoryAnchor(timeMs, tags["msgid"]?.takeIf { it.isNotBlank() })
+        val oldest = chathistoryBatchOldest[batch]
+        if (oldest == null || timeMs < oldest.timeMs) chathistoryBatchOldest[batch] = here
     }
 
     /**
@@ -2247,6 +2258,7 @@ class IrcClient(val config: IrcConfig) {
         playbackBatchTargets.clear()
         openNetsplitBatches.clear()
         netsplitBuffer.clear()
+        netsplitServers.clear()
         monitorListBuffer.clear()
         monitorLimit = -1
         clientTagDeny = null
@@ -2268,6 +2280,7 @@ class IrcClient(val config: IrcConfig) {
         chathistoryBatchTargets.clear()
         batchLabels.clear()
         chathistoryBatchLines.clear()
+        chathistoryBatchOldest.clear()
         synchronized(pendingSearches) { pendingSearches.clear() }
         searchBatches.clear()
         lengthLimits.clear()
@@ -2503,7 +2516,10 @@ class IrcClient(val config: IrcConfig) {
 							if (histTarget != null) {
 								// Evict rather than refuse: refusing left the close event unsent.
 								if (chathistoryBatchTargets.size >= MAX_TRACKED_BATCHES) {
-									chathistoryBatchTargets.remove(chathistoryBatchTargets.keys.first())
+									val evicted = chathistoryBatchTargets.keys.first()
+									chathistoryBatchTargets.remove(evicted)
+									chathistoryBatchLines.remove(evicted)
+									chathistoryBatchOldest.remove(evicted)
 								}
 								chathistoryBatchTargets[id] = histTarget
 								// draft/chathistory-end on the opener means this page is the last
@@ -2526,6 +2542,7 @@ class IrcClient(val config: IrcConfig) {
 						// netsplit/netjoin: track so we can collapse the JOIN/QUIT flood.
 						if (type.equals("netsplit", ignoreCase = true) || type.equals("netjoin", ignoreCase = true)) {
 							openNetsplitBatches[id] = type.lowercase()
+							netsplitServers[id] = msg.allParams.drop(2).filter { it.isNotBlank() }
 						}
 						// IRCv3 multiline: BATCH +<id> draft/multiline <target>
 						// Captures the target and the BATCH-level tags (server-time, msgid,
@@ -2558,8 +2575,9 @@ class IrcClient(val config: IrcConfig) {
 						playbackBatchTargets.remove(id)
 						val closingLabel = batchLabels.remove(id)
 						val closingLines = chathistoryBatchLines.remove(id) ?: 0
+						val closingOldest = chathistoryBatchOldest.remove(id)
 						chathistoryBatchTargets.remove(id)?.let {
-							send(IrcEvent.HistoryBatchEnd(it, closingLabel, closingLines))
+							send(IrcEvent.HistoryBatchEnd(it, closingLabel, closingLines, closingOldest))
 						}
 						closeSearchBatch(this, id)
 						// Flush a closing multiline batch as a single ChatMessage / Notice
@@ -2640,15 +2658,14 @@ class IrcClient(val config: IrcConfig) {
 								}
 							}
 						}
-						// Flush buffered netsplit/netjoin events as a single collapsed status line.
+						// Sum up a closing netsplit/netjoin in one status line.
 						val batchType = openNetsplitBatches.remove(id)
+						val splitServers = netsplitServers.remove(id).orEmpty()
 						if (batchType != null) {
 							val buffered = netsplitBuffer.remove(id)
 							if (!buffered.isNullOrEmpty()) {
 								val verb = if (batchType == "netsplit") "Netsplit" else "Netjoin"
-								val servers = msg.params.drop(2).joinToString(" ↔ ").ifBlank {
-									buffered.flatMap { it.params.drop(0) }.distinct().joinToString(" ↔ ")
-								}
+								val servers = splitServers.joinToString(" ↔ ")
 								val count = buffered.size
 								val serverInfo = if (servers.isNotBlank()) " ($servers)" else ""
 								send(IrcEvent.ServerText("*** " + tr(R.string.core_netsplit, verb, serverInfo, "$count user${if (count == 1) "" else "s"}"), code = batchType.uppercase()))

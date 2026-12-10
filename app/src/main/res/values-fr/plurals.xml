@@ -60,4 +60,15 @@
         <item quantity="one">Téléversement de %1$d fichier…</item>
         <item quantity="other">Téléversement de %1$d fichiers…</item>
     </plurals>
+
+
+    <!-- Networks list: open channels and unseen mentions on a network. -->
+    <plurals name="networks_channel_count">
+        <item quantity="one">%1$d salon</item>
+        <item quantity="other">%1$d salons</item>
+    </plurals>
+    <plurals name="networks_mentions">
+        <item quantity="one">%1$d mention</item>
+        <item quantity="other">%1$d mentions</item>
+    </plurals>
 </resources>

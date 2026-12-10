@@ -19,55 +19,87 @@
 package com.boxlabs.hexdroid
 
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
+import android.util.Log
+import android.util.LruCache
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
+import okhttp3.OkHttpClient
+import okhttp3.Request
 import java.io.ByteArrayOutputStream
-import java.net.HttpURLConnection
-import java.net.URL
+import java.io.InputStream
+import java.util.concurrent.TimeUnit
 
 /**
- * Bounded image fetcher for server-supplied images (network icons, metadata avatars). Callers must
- * first check HTTPS, the image-previews opt-in and an unproxied profile, since this bypasses any
- * proxy. Byte and pixel caps, short timeouts, no redirects; failures mean no image.
+ * Fetcher for server-supplied images (network icons, metadata avatars). Callers must first check
+ * the image-previews opt-in and an unproxied profile, since this bypasses any proxy. https only,
+ * public addresses only, redirects followed within https, with byte and pixel caps. Images go
+ * through the image disk cache; failures mean no image and are not retried for a while.
  */
 object RemoteBitmaps {
 
-    private val cache = object : LinkedHashMap<String, Bitmap>(16, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Bitmap>) =
-            size > MAX_CACHED
+    private const val TAG = "RemoteBitmaps"
+
+    private const val MAX_CACHED_BYTES = 8 * 1024 * 1024
+    private const val MAX_FAILED = 256
+
+    /** Largest download. Decoding samples it down, so this bounds transfer, not memory. */
+    private const val MAX_BYTES = 2 * 1024 * 1024
+
+    /** Longest decoded edge: the largest avatar shown (44dp) at high density. */
+    private const val MAX_EDGE_PX = 160
+
+    /** Retry delay after a network error, which may clear on its own. */
+    private const val RETRY_AFTER_ERROR_MS = 2 * 60_000L
+
+    /** Retry delay after the server or the image itself was refused. */
+    private const val RETRY_AFTER_REJECT_MS = 30 * 60_000L
+
+    /** Decoded images, bounded by bytes. */
+    private val cache = object : LruCache<String, Bitmap>(MAX_CACHED_BYTES) {
+        override fun sizeOf(key: String, value: Bitmap): Int = value.allocationByteCount
     }
 
     private val inFlight = HashMap<String, Deferred<Bitmap?>>()
 
-    /** When each URL's last background load failed. */
-    private val failedAt = HashMap<String, Long>()
+    /** For each URL that failed, when it may be tried again. */
+    private val failedUntil = HashMap<String, Long>()
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    private const val MAX_CACHED = 64
-    private const val MAX_BYTES = 262_144
-
-    /** Longest decoded edge. The byte cap alone does not bound memory: a flat image decodes huge. */
-    private const val MAX_EDGE_PX = 256
-
-    private const val CONNECT_TIMEOUT_MS = 5_000
-    private const val READ_TIMEOUT_MS = 5_000
-    private const val RETRY_AFTER_MS = 10 * 60_000L
+    private val client: OkHttpClient by lazy {
+        val builder = MediaCache.publicHttp.newBuilder()
+            .connectTimeout(8, TimeUnit.SECONDS)
+            .readTimeout(10, TimeUnit.SECONDS)
+            .callTimeout(15, TimeUnit.SECONDS)
+        MediaCache.imageDiskCache()?.let { builder.cache(it) }
+        builder.build()
+    }
 
     /** Cached bitmap for [url], or null when it has not been fetched yet. */
-    fun cached(url: String): Bitmap? = synchronized(cache) { cache[url] }
+    fun cached(url: String): Bitmap? = cache.get(url)
+
+    /** Drop every decoded image. Callers fetch again as needed. */
+    fun trim() {
+        cache.evictAll()
+    }
+
+    /** Drop every decoded image and every remembered failure. */
+    fun clear() {
+        cache.evictAll()
+        synchronized(failedUntil) { failedUntil.clear() }
+    }
 
     /**
-     * Fetch and decode [url]. Returns null on any failure, oversize response or undecodable
-     * payload. A cached result short-circuits and concurrent calls for one URL share a request.
+     * Fetch and decode [url]. Null on any failure, or while a recent failure is still being
+     * waited out. A cached result short-circuits and concurrent calls for one URL share a request.
      */
     suspend fun fetch(url: String): Bitmap? {
         cached(url)?.let { return it }
+        if (waitingOut(url)) return null
         val request = synchronized(inFlight) {
             inFlight[url] ?: scope.async { download(url) }.also { job ->
                 inFlight[url] = job
@@ -77,70 +109,68 @@ object RemoteBitmaps {
         return request.await()
     }
 
-    /**
-     * Fetch [url] in the background and pass the image to [onLoaded] when it arrives. A URL that
-     * failed is not tried again for [RETRY_AFTER_MS].
-     */
+    /** Fetch [url] in the background and pass the image to [onLoaded] when it arrives. */
     fun load(url: String, onLoaded: (Bitmap) -> Unit) {
-        synchronized(failedAt) {
-            val at = failedAt[url]
-            if (at != null && System.currentTimeMillis() - at < RETRY_AFTER_MS) return
-        }
+        if (waitingOut(url)) return
         scope.launch {
-            val bmp = fetch(url)
-            if (bmp == null) {
-                synchronized(failedAt) {
-                    if (failedAt.size >= MAX_CACHED) failedAt.clear()
-                    failedAt[url] = System.currentTimeMillis()
-                }
-            } else {
-                runCatching { onLoaded(bmp) }
-            }
+            fetch(url)?.let { bmp -> runCatching { onLoaded(bmp) } }
         }
     }
 
-    private fun download(url: String): Bitmap? = runCatching {
-        val conn = URL(url).openConnection() as HttpURLConnection
-        conn.connectTimeout = CONNECT_TIMEOUT_MS
-        conn.readTimeout = READ_TIMEOUT_MS
-        conn.instanceFollowRedirects = false
-        try {
-            if (conn.responseCode !in 200..299) return@runCatching null
-            if (conn.contentLengthLong > MAX_BYTES) return@runCatching null
-            val buf = ByteArrayOutputStream()
-            conn.inputStream.use { input ->
-                // readNBytes needs API 33; minSdk is 26.
-                val chunk = ByteArray(16 * 1024)
-                while (true) {
-                    val n = input.read(chunk)
-                    if (n < 0) break
-                    buf.write(chunk, 0, n)
-                    if (buf.size() > MAX_BYTES) return@runCatching null
-                }
-            }
-            decodeSampled(buf.toByteArray())?.also { bmp ->
-                synchronized(cache) { cache[url] = bmp }
-            }
-        } finally {
-            conn.disconnect()
-        }
-    }.getOrNull()
-
-    /** Decode [bytes] with the longest edge no larger than [MAX_EDGE_PX]. */
-    private fun decodeSampled(bytes: ByteArray): Bitmap? {
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
-        val opts = BitmapFactory.Options().apply {
-            inSampleSize = sampleSizeFor(maxOf(bounds.outWidth, bounds.outHeight))
-        }
-        return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
+    private fun waitingOut(url: String): Boolean = synchronized(failedUntil) {
+        val until = failedUntil[url] ?: return false
+        if (System.currentTimeMillis() < until) return true
+        failedUntil.remove(url)
+        false
     }
 
-    /** The power of two that brings [edgePx] within [MAX_EDGE_PX]. */
-    private fun sampleSizeFor(edgePx: Int): Int {
-        var sample = 1
-        while (edgePx / sample > MAX_EDGE_PX) sample *= 2
-        return sample
+    private fun failed(url: String, reason: String, retryAfterMs: Long): Bitmap? {
+        Log.d(TAG, "Not loaded ($reason): $url")
+        synchronized(failedUntil) {
+            if (failedUntil.size >= MAX_FAILED) failedUntil.clear()
+            failedUntil[url] = System.currentTimeMillis() + retryAfterMs
+        }
+        return null
+    }
+
+    private fun download(url: String): Bitmap? {
+        if (!url.startsWith("https://", ignoreCase = true)) return failed(url, "not https", RETRY_AFTER_REJECT_MS)
+        val request = runCatching {
+            Request.Builder()
+                .url(url)
+                .header("User-Agent", "HexDroid IRC")
+                .header("Accept", "image/webp,image/png,image/jpeg,image/gif,image/*;q=0.8")
+                .build()
+        }.getOrElse { return failed(url, "bad URL", RETRY_AFTER_REJECT_MS) }
+
+        val bytes = try {
+            client.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) return failed(url, "HTTP ${response.code}", RETRY_AFTER_REJECT_MS)
+                val body = response.body
+                if (body.contentLength() > MAX_BYTES) return failed(url, "larger than $MAX_BYTES bytes", RETRY_AFTER_REJECT_MS)
+                body.byteStream().use { readCapped(it) }
+                    ?: return failed(url, "larger than $MAX_BYTES bytes", RETRY_AFTER_REJECT_MS)
+            }
+        } catch (e: Exception) {
+            return failed(url, e.javaClass.simpleName, RETRY_AFTER_ERROR_MS)
+        }
+
+        val bmp = runCatching { MediaCache.decodeWithin(bytes, MAX_EDGE_PX) }.getOrNull()
+            ?: return failed(url, "undecodable image", RETRY_AFTER_REJECT_MS)
+        cache.put(url, bmp)
+        return bmp
+    }
+
+    /** All of [input], or null once it passes [MAX_BYTES]. */
+    private fun readCapped(input: InputStream): ByteArray? {
+        val buf = ByteArrayOutputStream()
+        val chunk = ByteArray(16 * 1024)
+        while (true) {
+            val n = input.read(chunk)
+            if (n < 0) break
+            buf.write(chunk, 0, n)
+            if (buf.size() > MAX_BYTES) return null
+        }
+        return buf.toByteArray()
     }
 }

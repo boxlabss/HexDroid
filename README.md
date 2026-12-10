@@ -35,7 +35,7 @@ HexDroid is a free and open source IRC client for Android phones, tablets and An
 **Connecting**
 - Several networks at once, each with its own nick, login, TLS, encoding, auto-join list and post-connect commands
 - Always connected: stays online in the background and reconnects by itself, optionally after a device restart
-- ZNC and soju bouncers, including network discovery`
+- ZNC and soju bouncers, including soju's network discovery and `BOUNCER BIND`
 - Tor and SOCKS proxies, and servers on your local network
 - `irc://` and `ircs://` links open in HexDroid
 
@@ -44,7 +44,7 @@ HexDroid is a free and open source IRC client for Android phones, tablets and An
 - SASL PLAIN (over TLS only), EXTERNAL and SCRAM-SHA-256
 - Passwords encrypted with the Android Keystore
 - End-to-end encrypted channels and private messages: automatic group keys (`+AGE`), AES-256-GCM (`+AGM`) and Blowfish/FiSH (`+OK`)
-- No ads, analytics, crash reporters or third-party SDKs.
+- No ads, analytics, crash reporters or third-party SDKs. Previews and avatars are never fetched on a proxied network.
 
 **IRCv3**
 - Replies, reactions, typing indicators, read markers, chat history, multiline messages, account tags and more
@@ -72,9 +72,6 @@ HexDroid is a free and open source IRC client for Android phones, tablets and An
 - Optional chat logs, kept on the device or in a folder you pick
 - Remote control navigation on Android TV
 
-**Accessibility**
-For screen readers and braille users, a fork of HexDroid is available here: https://dev.terrible.fail/heidrun/
- 
 ## Install
 
 <table>
@@ -114,8 +111,9 @@ For screen readers and braille users, a fork of HexDroid is available here: http
 
 **To encrypt a conversation,** open the channel or private chat, choose **Secure Chat** from the overflow menu (⋮), generate a key and share it with your contact. Once they've imported it, check that the safety numbers match. The [encryption guide](https://hexdroid.org/encryption) walks through it.
 
-## Documentation guides
+## Documentation
 
+The guides live at [hexdroid.org](https://hexdroid.org):
 [Getting started](https://hexdroid.org/getting-started) ·
 [Features](https://hexdroid.org/features) ·
 [IRCv3 reference](https://hexdroid.org/reference) ·
@@ -138,7 +136,7 @@ cd hexdroid
 
 ## Privacy
 
-No ads, analytics, crash reporters or third-party SDKs. HexDroid talks only to the IRC servers you add and, when you use them, the services you choose: a paste or upload site, a push distributor, or the pages behind previews. Everything is stored on the device and removed with the app, and encryption keys never leave it. Read the full [privacy policy](https://hexdroid.org/privacy).
+No ads, analytics, crash reporters or third-party SDKs. HexDroid talks only to the IRC servers you add and, when you use them, the services you choose: a paste or upload site, a push distributor, the pages behind previews, or hexdroid.org for channel suggestions and search. Everything is stored on the device and removed with the app, and encryption keys never leave it. Read the full [privacy policy](https://hexdroid.org/privacy).
 
 ## Support
 

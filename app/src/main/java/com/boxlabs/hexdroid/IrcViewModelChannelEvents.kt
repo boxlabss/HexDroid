@@ -127,7 +127,14 @@ internal fun IrcViewModel.handleChannelEvent(netId: String, ev: IrcEvent) {
                 // Catch-up for this join starts from what was held before it.
                 joinStartId[chanKey] = nextUiMsgId.get()
                 sessionFirstLive.remove(chanKey)
-                catchupCursor.remove(chanKey)
+                catchupSince.remove(chanKey)
+                // A refusal while we were out of the channel says nothing about what can be
+                // fetched now we're back.
+                historyStalls.remove(chanKey)
+                _state.update { st ->
+                    val b = st.buffers[chanKey]?.takeIf { it.historyExhausted } ?: return@update st
+                    st.copy(buffers = st.buffers + (chanKey to b.copy(historyExhausted = false)))
+                }
             }
 
             // With draft/event-playback, CHATHISTORY replays our own JOIN straight back
@@ -138,7 +145,7 @@ internal fun IrcViewModel.handleChannelEvent(netId: String, ev: IrcEvent) {
                 else showsOthersEvent(netId, chanKey, ChannelEventKind.JOIN, ev.nick, ev.timeMs)
             val holdJoin = !joinShown && !isSelfJoin && showsEvent(chanKey, ChannelEventKind.JOIN) && smartFilterOn(chanKey) &&
                 !isIgnoredSender(netId, ev.nick, IgnoreType.EVENTS, ev.userHost)
-            if ((joinShown || holdJoin) && !(ev.isHistory && isSelfJoin)) {
+            if ((joinShown || holdJoin) && !ev.collapsed && !(ev.isHistory && isSelfJoin)) {
                 val myNick = myNickJ
                 val msg = if (ev.nick.equals(myNick, ignoreCase = true)) {
                     "* " + appContext.getString(R.string.vm_ev_now_talking, ev.channel)
@@ -207,7 +214,7 @@ internal fun IrcViewModel.handleChannelEvent(netId: String, ev: IrcEvent) {
                 chatHistory.armDivider(chanKey, ChatHistoryController.DIVIDER_WINDOW_MS)
             }
 
-            if (isMeNow || shouldAffectLiveState(ev.isHistory, ev.timeMs)) {
+            if (isMeNow || shouldAffectLiveState(ev.isHistory, ev.timeMs, ev.inReplayBatch)) {
                 // Re-read state after append/ensureBuffer so we don't overwrite newly appended messages.
                 val st1 = _state.value
 
@@ -349,7 +356,7 @@ internal fun IrcViewModel.handleChannelEvent(netId: String, ev: IrcEvent) {
 
             // Nicklist removal, for live PARTs only. A replayed PART is from before the
             // member list the server sent on join: someone listed now came back since.
-            val affectLivePart = shouldAffectLiveState(ev.isHistory, ev.timeMs)
+            val affectLivePart = shouldAffectLiveState(ev.isHistory, ev.timeMs, ev.inReplayBatch)
             if (affectLivePart) {
                 // Re-read state after append so we don't overwrite the message we just appended.
                 val st1 = _state.value
@@ -402,7 +409,10 @@ internal fun IrcViewModel.handleChannelEvent(netId: String, ev: IrcEvent) {
                 )
             }
 
-            if (shouldAffectLiveState(ev.isHistory, ev.timeMs)) {
+            // A replayed kick of our own nick is from a previous connection, however recent.
+            val replayedOwnKick = ev.isHistory &&
+                casefoldText(netId, ev.victim) == casefoldText(netId, ownNickOn(netId))
+            if (shouldAffectLiveState(ev.isHistory, ev.timeMs, ev.inReplayBatch) && !replayedOwnKick) {
                 // Re-read state after append so we don't overwrite the message we just appended.
                 val st1 = _state.value
 
@@ -462,7 +472,7 @@ internal fun IrcViewModel.handleChannelEvent(netId: String, ev: IrcEvent) {
             val suppressUnread = ev.isHistory && !st0.settings.ircHistoryCountsAsUnread
             val reason = ev.reason?.takeIf { it.isNotBlank() }
 
-            val affectLive = shouldAffectLiveState(ev.isHistory, ev.timeMs)
+            val affectLive = shouldAffectLiveState(ev.isHistory, ev.timeMs, ev.inReplayBatch)
 
             // Compute which channels the quitting nick is currently in, REGARDLESS of
             // affectLive. The flag only gates state *mutation*; we still need an accurate
@@ -498,7 +508,7 @@ internal fun IrcViewModel.handleChannelEvent(netId: String, ev: IrcEvent) {
                 else showsOthersEvent(netId, k, ChannelEventKind.QUIT, ev.nick, ev.timeMs)
             }
             if (!isMeQuit) for (k in targets) smartFilter.left(k, foldedNick)
-            if (shownTargets.isNotEmpty() && !ownReplay) {
+            if (shownTargets.isNotEmpty() && !ownReplay && !ev.collapsed) {
                 val host = ev.userHost ?: "*!*@*"
                 val line = if (st0.settings.hideHostnames) {
                     appContext.getString(R.string.vm_ev_has_quit_nohost, ev.nick)
@@ -521,14 +531,14 @@ internal fun IrcViewModel.handleChannelEvent(netId: String, ev: IrcEvent) {
             }
 
 
-            // Nicklist removal, for live QUITs only (a recent one counts as live, which
-            // covers clock skew). A replayed QUIT is from before the member lists the
-            // server sent on join: someone listed now came back since.
-            if (affectLive) {
+            // Nicklist removal, for live QUITs only. A replayed QUIT is from before the
+            // member lists the server sent on join. One of our own nick, however recent,
+            // is a previous connection of ours.
+            if (affectLive && !(ev.isHistory && isMeQuit)) {
                 // The nick is back in the pool, so whatever draft/metadata-2 values it
                 // carried describe someone who is no longer here. Left behind, they are
-                // shown as the next holder's display name, avatar and colour.
-                dropMetadataForNick(netId, ev.nick)
+                // shown as the next holder's display name, avatar and colour. Ours stay ours.
+                if (!isMeQuit) dropMetadataForNick(netId, ev.nick)
                 val keys = _state.value.nicklists.keys.filter { it.startsWith("$netId::") }
                 for (k in keys) removeNickFromChannel(netId, k, ev.nick)
                 val rebuilt = keys.associateWith { rebuildNicklist(netId, it) }

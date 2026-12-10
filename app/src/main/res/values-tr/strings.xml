@@ -12,6 +12,41 @@
     <string name="welcome_nick_error_empty">Takma ad boş olamaz</string>
     <string name="welcome_nick_error_invalid">Takma ad geçersiz karakterler içeriyor</string>
     <string name="welcome_nick_error_long">Takma ad 16 karakter veya daha kısa olmalıdır</string>
+    <string name="setup_step">Adım %1$d / %2$d</string>
+    <string name="setup_topics_title">Nelerle ilgileniyorsunuz?</string>
+    <string name="setup_topics_subtitle">Birkaç konu seçin, size katılabileceğiniz kanallar önerelim.</string>
+    <string name="setup_topics_loading">Öneriler yükleniyor…</string>
+    <string name="setup_topics_unavailable">Öneriler şu anda yüklenemiyor. Bu adımı atlayıp kanalları daha sonra Ağlar bölümünden bulabilirsiniz.</string>
+    <string name="setup_channels_title">Önerilen kanallar</string>
+    <string name="setup_channels_subtitle">Katılmak istediğiniz kanalları işaretleyin. Herhangi birinden daha sonra ayrılabilirsiniz.</string>
+    <string name="setup_channel_users">Kullanıcı: %1$s</string>
+    <string name="setup_topic_show_all">Tümünü göster (%1$d)</string>
+    <string name="setup_finish">Bitir</string>
+    <string name="setup_finish_count">Bitir (%1$d seçili)</string>
+    <string name="discover_title">Kanal bul</string>
+    <string name="discover_join_count">Katıl (%1$d)</string>
+    <string name="discover_search_hint">Kanal ara</string>
+    <string name="discover_search_clear">Aramayı temizle</string>
+    <string name="discover_searching">Aranıyor…</string>
+    <string name="discover_no_results">Kanal bulunamadı. Başka bir kelime deneyin.</string>
+    <string name="discover_search_failed">Arama şu anda kullanılamıyor.</string>
+    <string name="discover_load_more">Daha fazla yükle</string>
+    <string name="discover_results_count">Sonuç: %1$s</string>
+    <string name="discover_added">Eklendi</string>
+    <string name="topic_chat">Sohbet ve takılma</string>
+    <string name="topic_linux">Linux</string>
+    <string name="topic_programming">Programlama</string>
+    <string name="topic_gaming">Oyun</string>
+    <string name="topic_music">Müzik ve radyo</string>
+    <string name="topic_anime">Anime ve manga</string>
+    <string name="topic_retro">Retro bilgisayarlar</string>
+    <string name="topic_security">Güvenlik ve gizlilik</string>
+    <string name="topic_science">Bilim ve uzay</string>
+    <string name="topic_sports">Spor</string>
+    <string name="topic_movies">Filmler ve diziler</string>
+    <string name="topic_books">Kitaplar ve yazarlık</string>
+    <string name="topic_news">Haberler</string>
+    <string name="topic_help">IRC yardımı</string>
 
     <!-- Common / Navigation -->
     <string name="back">Geri</string>
@@ -453,6 +488,21 @@
     <string name="networks_move_up">Yukarı taşı</string>
     <string name="networks_move_down">Aşağı taşı</string>
     <string name="networks_empty_detail">Ayrıntılarını görmek için bir ağ seçin</string>
+    <string name="networks_open">Aç</string>
+    <string name="networks_summary">%2$d ağdan %1$d bağlı</string>
+    <string name="networks_section_favourites">Favoriler</string>
+    <string name="networks_section_other">Diğer ağlar</string>
+    <string name="networks_search">Ağlarda ara</string>
+    <string name="networks_search_empty">Eşleşen ağ yok</string>
+    <string name="networks_info_server">Sunucu</string>
+    <string name="networks_info_security">Güvenlik</string>
+    <string name="networks_info_tls">Şifreli (TLS)</string>
+    <string name="networks_info_plaintext">Şifrelenmemiş</string>
+    <string name="networks_info_account">Hesap</string>
+    <string name="networks_info_lag">Gecikme</string>
+    <string name="networks_info_lag_ms">%1$d ms</string>
+    <string name="networks_info_proxy">Vekil sunucu</string>
+    <string name="networks_info_bouncer">Bouncer</string>
 
     <!-- Channel / List screen -->
     <string name="list_channels_title">Kanallar</string>
@@ -469,7 +519,6 @@
     <string name="chat_quiets_title">Sessizceler</string>
     <string name="chat_except_title">İstisnalar</string>
     <string name="chat_invex_title">Davet istisnaları</string>
-    <string name="chat_text_formatting">Metin biçimlendirme</string>
     <string name="chat_send_message">Mesaj gönder</string>
     <string name="chat_user_list">Kullanıcı listesi</string>
     <string name="chat_drag_reorder">Yeniden sıralamak için sürükle</string>
@@ -680,6 +729,10 @@
     <string name="setting_image_previews_desc">Sohbete gönderilen resimler ve YouTube bağlantıları için önizlemelere izin ver. Twitter/X bağlantıları fxtwitter.com aracılığıyla çözümlenir - Önizlemeler otomatik değildir.</string>
     <string name="setting_previews_wifi_only">Yalnızca Wi-Fi</string>
     <string name="setting_previews_wifi_only_desc">Mobil veri kullanımını önlemek için önizlemeleri yalnızca Wi-Fi bağlantısında yükle.</string>
+    <string name="setting_media_cache">Önbellek</string>
+    <string name="setting_media_cache_size">Önbelleğe alınan dosyalar %1$s yer kaplıyor</string>
+    <string name="setting_media_cache_desc">Resim önizlemeleri ve video oynatıcı dosyaları. Boyutları sınırlı tutulur ve gerektiğinde yeniden indirilir.</string>
+    <string name="setting_media_cache_clear">Önbelleği temizle</string>
     <string name="theme_system_default">Sistem varsayılanı</string>
     <string name="settings_export_backup">Yedek dışa aktar</string>
     <string name="settings_restore_backup">Yedeği geri yükle</string>
@@ -1519,7 +1572,7 @@
     <string name="vm_ev_message_deleted">(mesaj %1$s tarafından silindi)</string>
     <string name="vm_ev_message_deleted_reason">(mesaj %1$s tarafından silindi: %2$s)</string>
     <string name="vm_history_divider">── Sohbet geçmişi • Son mesaj: %1$s ──</string>
-    <string name="vm_history_gap">── Bazı eski mesajlar hâlâ eksik. Yüklemeye devam etmek için bu sohbeti yeniden açın ──</string>
+    <string name="vm_history_gap">Burada eksik mesajlar var. Yüklemek için dokunun</string>
 
     <!-- IrcViewModel: notifications -->
     <string name="vm_notif_networks">%1$d ağ: %2$s</string>
@@ -1971,6 +2024,11 @@
     <string name="emoji_objects">Nesneler</string>
     <string name="emoji_symbols">Simgeler</string>
     <string name="emoji_flags">Bayraklar</string>
+    <string name="composer_tab_emoji">Emoji</string>
+    <string name="composer_tab_format">Biçimlendirme</string>
+    <string name="composer_cd_picker">Biçimlendirme, emoji ve dosya yükleme</string>
+    <string name="chat_fmt_applies_selection">Seçili metne uygulanır</string>
+    <string name="chat_fmt_applies_next">Bundan sonra yazdıklarına uygulanır</string>
     <string name="menu_mentions">Bahsetmeler</string>
     <string name="menu_mentions_count">Bahsetmeler (%1$d)</string>
     <string name="mentions_title">Bahsetmeler</string>

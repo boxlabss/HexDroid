@@ -12,6 +12,41 @@
     <string name="welcome_nick_error_empty">Il nickname non può essere vuoto</string>
     <string name="welcome_nick_error_invalid">Il nickname contiene caratteri non validi</string>
     <string name="welcome_nick_error_long">Il nickname deve essere al massimo 16 caratteri</string>
+    <string name="setup_step">Passo %1$d di %2$d</string>
+    <string name="setup_topics_title">Cosa ti interessa?</string>
+    <string name="setup_topics_subtitle">Scegli alcuni argomenti e ti suggeriremo dei canali in cui entrare.</string>
+    <string name="setup_topics_loading">Caricamento dei suggerimenti…</string>
+    <string name="setup_topics_unavailable">Al momento non è possibile caricare i suggerimenti. Puoi saltare questo passaggio e trovare i canali più tardi da Reti.</string>
+    <string name="setup_channels_title">Canali suggeriti</string>
+    <string name="setup_channels_subtitle">Seleziona i canali in cui vuoi entrare. Potrai uscirne in qualsiasi momento.</string>
+    <string name="setup_channel_users">Utenti: %1$s</string>
+    <string name="setup_topic_show_all">Mostra tutti (%1$d)</string>
+    <string name="setup_finish">Fine</string>
+    <string name="setup_finish_count">Fine (%1$d selezionati)</string>
+    <string name="discover_title">Trova canali</string>
+    <string name="discover_join_count">Entra (%1$d)</string>
+    <string name="discover_search_hint">Cerca canali</string>
+    <string name="discover_search_clear">Cancella ricerca</string>
+    <string name="discover_searching">Ricerca in corso…</string>
+    <string name="discover_no_results">Nessun canale trovato. Prova con un\'altra parola.</string>
+    <string name="discover_search_failed">Al momento la ricerca non è disponibile.</string>
+    <string name="discover_load_more">Carica altri</string>
+    <string name="discover_results_count">Risultati: %1$s</string>
+    <string name="discover_added">Aggiunto</string>
+    <string name="topic_chat">Chiacchiere e compagnia</string>
+    <string name="topic_linux">Linux</string>
+    <string name="topic_programming">Programmazione</string>
+    <string name="topic_gaming">Videogiochi</string>
+    <string name="topic_music">Musica e radio</string>
+    <string name="topic_anime">Anime e manga</string>
+    <string name="topic_retro">Retrocomputing</string>
+    <string name="topic_security">Sicurezza e privacy</string>
+    <string name="topic_science">Scienza e spazio</string>
+    <string name="topic_sports">Sport</string>
+    <string name="topic_movies">Film e TV</string>
+    <string name="topic_books">Libri e scrittura</string>
+    <string name="topic_news">Notizie</string>
+    <string name="topic_help">Aiuto IRC</string>
 
     <!-- Common / Navigation -->
     <string name="back">Indietro</string>
@@ -453,6 +488,21 @@
     <string name="networks_move_up">Sposta su</string>
     <string name="networks_move_down">Sposta giù</string>
     <string name="networks_empty_detail">Scegli una rete per vederne i dettagli</string>
+    <string name="networks_open">Apri</string>
+    <string name="networks_summary">%1$d di %2$d connesse</string>
+    <string name="networks_section_favourites">Preferite</string>
+    <string name="networks_section_other">Altre reti</string>
+    <string name="networks_search">Cerca reti</string>
+    <string name="networks_search_empty">Nessuna rete corrisponde</string>
+    <string name="networks_info_server">Server</string>
+    <string name="networks_info_security">Sicurezza</string>
+    <string name="networks_info_tls">Cifrata (TLS)</string>
+    <string name="networks_info_plaintext">Non cifrata</string>
+    <string name="networks_info_account">Account</string>
+    <string name="networks_info_lag">Latenza</string>
+    <string name="networks_info_lag_ms">%1$d ms</string>
+    <string name="networks_info_proxy">Proxy</string>
+    <string name="networks_info_bouncer">Bouncer</string>
 
     <!-- Channel / List screen -->
     <string name="list_channels_title">Canali</string>
@@ -469,7 +519,6 @@
     <string name="chat_quiets_title">Silenziati</string>
     <string name="chat_except_title">Eccezioni</string>
     <string name="chat_invex_title">Eccezioni invito</string>
-    <string name="chat_text_formatting">Formattazione testo</string>
     <string name="chat_send_message">Invia messaggio</string>
     <string name="chat_user_list">Lista utenti</string>
     <string name="chat_drag_reorder">Trascina per riordinare</string>
@@ -680,6 +729,10 @@
     <string name="setting_image_previews_desc">Consenti le anteprime di immagini e link YouTube pubblicati nella chat. I link Twitter/X vengono risolti tramite fxtwitter.com - Le anteprime non sono automatiche.</string>
     <string name="setting_previews_wifi_only">Solo Wi-Fi</string>
     <string name="setting_previews_wifi_only_desc">Carica le anteprime solo con il Wi-Fi per evitare l’uso dei dati mobili.</string>
+    <string name="setting_media_cache">Cache</string>
+    <string name="setting_media_cache_size">I file in cache occupano %1$s</string>
+    <string name="setting_media_cache_desc">Anteprime delle immagini e file del lettore video. Restano entro un limite di dimensione e vengono riscaricati quando servono.</string>
+    <string name="setting_media_cache_clear">Svuota cache</string>
     <string name="theme_system_default">Predefinito di sistema</string>
     <string name="settings_export_backup">Esporta backup</string>
     <string name="settings_restore_backup">Ripristina backup</string>
@@ -1519,7 +1572,7 @@
     <string name="vm_ev_message_deleted">(messaggio eliminato da %1$s)</string>
     <string name="vm_ev_message_deleted_reason">(messaggio eliminato da %1$s: %2$s)</string>
     <string name="vm_history_divider">── Cronologia della chat • Ultimo messaggio: %1$s ──</string>
-    <string name="vm_history_gap">── Mancano ancora alcuni messaggi precedenti. Riapri questa conversazione per continuare a caricarli ──</string>
+    <string name="vm_history_gap">Qui mancano alcuni messaggi. Tocca per caricarli</string>
 
     <!-- IrcViewModel: notifications -->
     <string name="vm_notif_networks">Reti (%1$d): %2$s</string>
@@ -1971,6 +2024,11 @@
     <string name="emoji_objects">Oggetti</string>
     <string name="emoji_symbols">Simboli</string>
     <string name="emoji_flags">Bandiere</string>
+    <string name="composer_tab_emoji">Emoji</string>
+    <string name="composer_tab_format">Formattazione</string>
+    <string name="composer_cd_picker">Formattazione, emoji e caricamenti</string>
+    <string name="chat_fmt_applies_selection">Si applica al testo selezionato</string>
+    <string name="chat_fmt_applies_next">Si applica a ciò che scrivi dopo</string>
     <string name="menu_mentions">Menzioni</string>
     <string name="menu_mentions_count">Menzioni (%1$d)</string>
     <string name="mentions_title">Menzioni</string>

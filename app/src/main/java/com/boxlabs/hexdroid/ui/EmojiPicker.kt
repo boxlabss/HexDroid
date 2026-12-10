@@ -45,6 +45,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -147,11 +148,7 @@ internal object EmojiRecents {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EmojiPickerSheet(onPick: (String) -> Unit, onDismiss: () -> Unit) {
-    val ctx = LocalContext.current
-    var recents by remember { mutableStateOf(EmojiRecents.load(ctx)) }
-    var tab by remember { mutableIntStateOf(if (recents.isEmpty()) 1 else 0) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val recentLabel = stringResource(R.string.emoji_recent)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
@@ -163,57 +160,69 @@ fun EmojiPickerSheet(onPick: (String) -> Unit, onDismiss: () -> Unit) {
                 .navigationBarsPadding()
                 .imePadding()
         ) {
-            SecondaryScrollableTabRow(selectedTabIndex = tab, edgePadding = 8.dp) {
-                Tab(
-                    selected = tab == 0,
-                    onClick = { tab = 0 },
-                    modifier = Modifier
-                        .focusHighlight()
-                        .semantics { contentDescription = recentLabel },
-                    text = { Text("🕘", fontSize = 20.sp) },
-                )
-                EMOJI_CATEGORIES.forEachIndexed { i, cat ->
-                    val label = stringResource(cat.labelRes)
-                    Tab(
-                        selected = tab == i + 1,
-                        onClick = { tab = i + 1 },
-                        modifier = Modifier
-                            .focusHighlight()
-                            .semantics { contentDescription = label },
-                        text = { Text(cat.tab, fontSize = 20.sp) },
-                    )
-                }
-            }
-            val shown = if (tab == 0) recents else EMOJI_CATEGORIES[tab - 1].emoji
-            if (shown.isEmpty()) {
-                Box(Modifier.fillMaxWidth().height(280.dp), contentAlignment = Alignment.Center) {
-                    Text(
-                        stringResource(R.string.emoji_recent_empty),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            } else {
-                LazyVerticalGrid(
-                    columns = GridCells.Adaptive(46.dp),
-                    modifier = Modifier.fillMaxWidth().height(280.dp).padding(horizontal = 8.dp),
+            EmojiGrid(onPick)
+        }
+    }
+}
+
+/** Category tabs over a grid of emoji, recently used first. Each pick is recorded as recent. */
+@Composable
+internal fun EmojiGrid(onPick: (String) -> Unit) {
+    val ctx = LocalContext.current
+    var recents by remember { mutableStateOf(EmojiRecents.load(ctx)) }
+    var tab by rememberSaveable { mutableIntStateOf(if (recents.isEmpty()) 1 else 0) }
+    val recentLabel = stringResource(R.string.emoji_recent)
+    SecondaryScrollableTabRow(selectedTabIndex = tab, edgePadding = 8.dp) {
+        Tab(
+            selected = tab == 0,
+            onClick = { tab = 0 },
+            modifier = Modifier
+                .focusHighlight()
+                .semantics { contentDescription = recentLabel },
+            text = { Text("🕘", fontSize = 20.sp) },
+        )
+        EMOJI_CATEGORIES.forEachIndexed { i, cat ->
+            val label = stringResource(cat.labelRes)
+            Tab(
+                selected = tab == i + 1,
+                onClick = { tab = i + 1 },
+                modifier = Modifier
+                    .focusHighlight()
+                    .semantics { contentDescription = label },
+                text = { Text(cat.tab, fontSize = 20.sp) },
+            )
+        }
+    }
+    val shown = if (tab == 0) recents else EMOJI_CATEGORIES[tab - 1].emoji
+    if (shown.isEmpty()) {
+        Box(Modifier.fillMaxWidth().height(EMOJI_GRID_HEIGHT), contentAlignment = Alignment.Center) {
+            Text(
+                stringResource(R.string.emoji_recent_empty),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    } else {
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(46.dp),
+            modifier = Modifier.fillMaxWidth().height(EMOJI_GRID_HEIGHT).padding(horizontal = 8.dp),
+        ) {
+            items(shown, key = { it }) { e ->
+                Box(
+                    Modifier
+                        .size(46.dp)
+                        .focusHighlight(RoundedCornerShape(8.dp))
+                        .clickable {
+                            recents = EmojiRecents.add(ctx, e)
+                            onPick(e)
+                        },
+                    contentAlignment = Alignment.Center,
                 ) {
-                    items(shown, key = { it }) { e ->
-                        Box(
-                            Modifier
-                                .size(46.dp)
-                                .focusHighlight(RoundedCornerShape(8.dp))
-                                .clickable {
-                                    recents = EmojiRecents.add(ctx, e)
-                                    onPick(e)
-                                },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(e, fontSize = 26.sp)
-                        }
-                    }
+                    Text(e, fontSize = 26.sp)
                 }
             }
         }
     }
 }
+
+private val EMOJI_GRID_HEIGHT = 280.dp

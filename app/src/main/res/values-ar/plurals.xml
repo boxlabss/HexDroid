@@ -124,4 +124,23 @@
         <item quantity="many">جارٍ رفع %1$d ملفًا…</item>
         <item quantity="other">جارٍ رفع %1$d ملف…</item>
     </plurals>
+
+
+    <!-- Networks list: open channels and unseen mentions on a network. -->
+    <plurals name="networks_channel_count">
+        <item quantity="zero">%1$d قناة</item>
+        <item quantity="one">%1$d قناة</item>
+        <item quantity="two">%1$d قناة</item>
+        <item quantity="few">%1$d قنوات</item>
+        <item quantity="many">%1$d قناة</item>
+        <item quantity="other">%1$d قناة</item>
+    </plurals>
+    <plurals name="networks_mentions">
+        <item quantity="zero">%1$d إشارة</item>
+        <item quantity="one">%1$d إشارة</item>
+        <item quantity="two">%1$d إشارة</item>
+        <item quantity="few">%1$d إشارات</item>
+        <item quantity="many">%1$d إشارة</item>
+        <item quantity="other">%1$d إشارة</item>
+    </plurals>
 </resources>

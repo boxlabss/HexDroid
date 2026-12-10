@@ -43,7 +43,36 @@ enum class BackfillOutcome {
     ABANDONED,
 }
 
-/** What a labelled CHATHISTORY rejection answered. */
+/** A point in a target's history to page from: a server-time and, where known, its msgid. */
+data class HistoryAnchor(val timeMs: Long, val msgId: String?) {
+    /** True when this point is further back than [other]. */
+    fun isOlderThan(other: HistoryAnchor): Boolean =
+        timeMs < other.timeMs || (timeMs == other.timeMs && msgId != null && msgId != other.msgId)
+
+    /** True when this point is further forward than [other]. */
+    fun isNewerThan(other: HistoryAnchor): Boolean =
+        timeMs > other.timeMs || (timeMs == other.timeMs && msgId != null && msgId != other.msgId)
+
+    /**
+     * True when this point is no later than [held]. A held point without a msgid, such as a line
+     * read from a log file stamped to the second, is matched within a second.
+     */
+    fun reaches(held: HistoryAnchor): Boolean =
+        !isNewerThan(held) || (held.msgId == null && timeMs < held.timeMs + 1_000L)
+
+    companion object {
+        fun of(m: UiMessage) = HistoryAnchor(m.timeMs, m.msgId)
+    }
+}
+
+/**
+ * Messages missing from a buffer between [since], the newest point held from before, and
+ * [cursor], the oldest point fetched after it. [failed] stops it filling on its own after a
+ * request that went unanswered.
+ */
+data class HistoryGap(val since: HistoryAnchor, val cursor: HistoryAnchor, val failed: Boolean = false)
+
+/** What a CHATHISTORY rejection answered. */
 sealed interface FailedHistoryRequest {
     /** An open backfill, now to be closed. */
     data class Backfill(val bufferKey: String) : FailedHistoryRequest
@@ -51,7 +80,7 @@ sealed interface FailedHistoryRequest {
     /** A catch-up page, now forgotten. */
     data object Catchup : FailedHistoryRequest
 
-    /** Nothing this controller is tracking under that label. */
+    /** Nothing this controller is tracking. */
     data object Unknown : FailedHistoryRequest
 }
 
@@ -75,6 +104,14 @@ data class BackfillResult(
      * messages than the limit asked for.
      */
     val exhausted: Boolean,
+    /** Where the request paged back from, or null for a request for the latest page. */
+    val requestAnchor: HistoryAnchor? = null,
+    /** True when the reply was matched by its label, so it certainly answers this request. */
+    val labelled: Boolean = false,
+    /** The earliest line the reply carried on the wire, shown or not. */
+    val wireOldest: HistoryAnchor? = null,
+    /** The gap marker a [BackfillKind.GAP] request was filling. */
+    val gapId: Long? = null,
 )
 
 /**
@@ -83,23 +120,20 @@ data class BackfillResult(
  */
 data class CatchupPage(
     val bufferKey: String,
-    val target: String,
     /** Messages the request asked for. A reply this long means there is probably more. */
     val requested: Int,
     /** Lines the reply batch carried on the wire. */
     val lines: Int,
     /** True when the server marked the batch as the end of what it holds. */
     val complete: Boolean,
-    /** Which request of this catch-up it answers, counting from zero. */
-    val round: Int,
-    /** The newest message the reply carried, shown or not, where the next page starts. */
-    val newest: UiMessage? = null,
+    /** The earliest line the reply carried on the wire, events included. */
+    val wireOldest: HistoryAnchor? = null,
 )
 
 /**
  * Tracks CHATHISTORY requests in flight and the history divider, one backfill per buffer. A
  * backfill's reply is collected and merged in one state update. Replies are matched by label where
- * available, otherwise by target.
+ * available, otherwise by target in the order the requests were sent.
  */
 class ChatHistoryController(
     private val scope: CoroutineScope,
@@ -110,6 +144,8 @@ class ChatHistoryController(
     private class Backfill(
         var bufferKey: String,
         val kind: BackfillKind,
+        /** Order the request was registered in, which is the order it was sent. */
+        val seq: Long,
         val collected: MutableList<UiMessage> = mutableListOf(),
         val suppressed: MutableList<UiMessage> = mutableListOf(),
         /** Messages the batch carried, suppressed ones included. Exhaustion measures this. */
@@ -126,6 +162,12 @@ class ChatHistoryController(
         var attached: Boolean = false,
         /** What the reply batch said about completeness, null when it said nothing. */
         var serverSaysComplete: Boolean? = null,
+        /** Where the request paged from. */
+        val anchor: HistoryAnchor? = null,
+        /** The gap marker a [BackfillKind.GAP] request is filling. */
+        val gapId: Long? = null,
+        /** The earliest line of the reply batch, from [onBatchClose]. */
+        var wireOldest: HistoryAnchor? = null,
         var receiving: Boolean = false,
         /** When this request last saw a reply line, for the watchdog. */
         var lastActivityMs: Long = System.currentTimeMillis(),
@@ -134,6 +176,9 @@ class ChatHistoryController(
 
     /** In-flight backfills, keyed by buffer. */
     private val backfills = mutableMapOf<String, Backfill>()
+
+    /** Sequence for requests, registered just before each is sent. */
+    private var nextSeq = 0L
 
     /** Buffers already asked for a catch-up this session, so TARGETS cannot fan out twice. */
     private val catchupRequested = mutableSetOf<String>()
@@ -147,14 +192,15 @@ class ChatHistoryController(
 
     private data class ForeignBatch(
         val bufferKey: String,
-        val target: String,
-        val label: String?,
-        val requested: Int,
-        val round: Int,
+        /** Order the request was registered in, which is the order it was sent. */
+        val seq: Long,
+        var requested: Int,
+        var label: String? = null,
+        /** False until [attachCatchup], during which a reply can only be matched by target. */
+        var attached: Boolean = false,
         val registeredMs: Long = System.currentTimeMillis(),
         var complete: Boolean = false,
         var receiving: Boolean = false,
-        var newest: UiMessage? = null,
     )
 
     /** What a reply batch turned out to belong to. */
@@ -181,11 +227,17 @@ class ChatHistoryController(
     /**
      * Open a backfill for [bufferKey], returning false when one is already running. Call
      * before sending: the send suspends and a fast reply can arrive first. The label and
-     * effective limit follow through [attach].
+     * effective limit follow through [attach]. [anchor] is where the request pages from, and
+     * [gapId] the gap marker a [BackfillKind.GAP] request fills.
      */
-    fun begin(bufferKey: String, kind: BackfillKind = BackfillKind.OLDER): Boolean {
+    fun begin(
+        bufferKey: String,
+        kind: BackfillKind = BackfillKind.OLDER,
+        anchor: HistoryAnchor? = null,
+        gapId: Long? = null,
+    ): Boolean {
         if (backfills.containsKey(bufferKey)) return false
-        val bf = Backfill(bufferKey, kind)
+        val bf = Backfill(bufferKey, kind, seq = nextSeq++, anchor = anchor, gapId = gapId)
         backfills[bufferKey] = bf
         armWatchdog(bf)
         return true
@@ -251,38 +303,33 @@ class ChatHistoryController(
     }
 
     /**
-     * Note a replayed message for [bufferKey], so a catch-up page whose reply is arriving
-     * knows where it ended. Called for every replayed line, duplicates included.
-     */
-    fun noteCatchupLine(bufferKey: String, msg: UiMessage) {
-        if (msg.from == null) return
-        val batch = foreignBatches.firstOrNull { it.bufferKey == bufferKey && it.receiving } ?: return
-        val prev = batch.newest
-        if (prev == null || msg.timeMs >= prev.timeMs) batch.newest = msg
-    }
-
-    /**
      * Note that a CHATHISTORY reply batch has closed, and finish the backfill it belongs to.
      *
      * [lines] is how many lines the batch carried on the wire, which is what decides whether
      * it was empty. Counting only the lines that became visible messages read a batch of
      * nothing but joins and parts as empty, retiring the control on the first request.
+     * [oldest] is its earliest line on the wire, whatever its type, which is where the next
+     * page back starts.
      */
-    fun onBatchClose(bufferKey: String?, label: String?, lines: Int = 0) {
+    fun onBatchClose(
+        bufferKey: String?,
+        label: String?,
+        lines: Int = 0,
+        oldest: HistoryAnchor? = null,
+    ) {
         when (val match = resolve(bufferKey, label, consume = true)) {
             is Match.Ours -> {
                 match.backfill.linesInBatch = lines
+                match.backfill.wireOldest = oldest
                 finish(match.backfill.bufferKey, BackfillOutcome.COMPLETE)
             }
             is Match.Theirs -> onCatchupPage(
                 CatchupPage(
                     bufferKey = match.batch.bufferKey,
-                    target = match.batch.target,
                     requested = match.batch.requested,
                     lines = lines,
                     complete = match.batch.complete,
-                    round = match.batch.round,
-                    newest = match.batch.newest,
+                    wireOldest = oldest,
                 )
             )
             Match.None -> Unit
@@ -300,19 +347,19 @@ class ChatHistoryController(
             .singleOrNull()
 
     /**
-     * Identify the request a FAIL carrying [label] answered. A matching catch-up is dropped
-     * here, since no batch will follow to close it.
+     * Identify the request a FAIL answered, matched as a reply batch is: by [label], otherwise
+     * the earliest request waiting on [bufferKey]. A catch-up is dropped here, since no batch
+     * will follow to close it.
      */
-    fun failedRequest(label: String): FailedHistoryRequest {
-        val bf = backfills.values.firstOrNull { it.attached && it.label == label }
-        if (bf != null) return FailedHistoryRequest.Backfill(bf.bufferKey)
-        val foreign = foreignBatches.indexOfFirst { it.label == label }
-        if (foreign >= 0) {
-            foreignBatches.removeAt(foreign)
-            return FailedHistoryRequest.Catchup
+    fun failedRequest(label: String?, bufferKey: String?): FailedHistoryRequest =
+        when (val match = resolve(bufferKey, label, consume = false)) {
+            is Match.Ours -> FailedHistoryRequest.Backfill(match.backfill.bufferKey)
+            is Match.Theirs -> {
+                foreignBatches.remove(match.batch)
+                FailedHistoryRequest.Catchup
+            }
+            Match.None -> FailedHistoryRequest.Unknown
         }
-        return FailedHistoryRequest.Unknown
-    }
 
     /** Close the backfill for [bufferKey] with [outcome], if one is open. */
     fun finish(bufferKey: String, outcome: BackfillOutcome) {
@@ -332,59 +379,86 @@ class ChatHistoryController(
                 contextIds = bf.contextOnly.toSet(),
                 outcome = outcome,
                 exhausted = exhausted,
+                requestAnchor = bf.anchor,
+                labelled = bf.attached && bf.label != null,
+                wireOldest = bf.wireOldest,
+                gapId = bf.gapId,
             )
         )
     }
 
     /**
-     * Note that a catch-up reply is expected for [bufferKey], so [resolve] can tell it apart
-     * from a backfill's and report it as a [CatchupPage] when it closes.
+     * Register a catch-up for [bufferKey] before its request is sent, so [resolve] can tell its
+     * reply from a backfill's and report it as a [CatchupPage] when it closes. Returns a ticket
+     * for [attachCatchup], or for [dropCatchup] when nothing went out.
      */
-    fun expectCatchup(bufferKey: String, target: String, label: String?, requested: Int, round: Int) {
+    fun expectCatchup(bufferKey: String, requested: Int): Long {
         val now = System.currentTimeMillis()
         // A reply that never came must not sit here waiting to match an unrelated batch.
         foreignBatches.removeAll { now - it.registeredMs > FOREIGN_BATCH_TTL_MS }
         if (foreignBatches.size >= MAX_FOREIGN_BATCHES) foreignBatches.removeAt(0)
-        foreignBatches.add(ForeignBatch(bufferKey, target, label, requested, round))
+        val seq = nextSeq++
+        foreignBatches.add(ForeignBatch(bufferKey, seq, requested))
+        return seq
+    }
+
+    /** Record the [label] and effective limit the catch-up [ticket] went out with. */
+    fun attachCatchup(ticket: Long, label: String?, requested: Int) {
+        val batch = foreignBatches.firstOrNull { it.seq == ticket } ?: return
+        batch.label = label
+        batch.requested = requested
+        batch.attached = true
+    }
+
+    /** Forget the catch-up [ticket], whose request was never sent. */
+    fun dropCatchup(ticket: Long) {
+        foreignBatches.removeAll { it.seq == ticket && !it.receiving }
     }
 
     /**
-     * Match a reply to an open backfill, or null when it belongs to something else. A label decides
-     * outright; otherwise an outstanding catch-up gets the first reply. Only the close sets
-     * [consume], so a batch's open and close agree.
+     * Match a reply to the request it answers. A label decides outright. Without one, the
+     * earliest request waiting on the target takes it, since a server answers in the order it
+     * was asked. Only the close sets [consume], so a batch's open and close agree.
      */
     private fun resolve(bufferKey: String?, label: String?, consume: Boolean): Match {
         if (label != null) {
-            val foreign = foreignBatches.indexOfFirst { it.label == label }
-            if (foreign >= 0) {
-                val batch = foreignBatches[foreign]
-                if (consume) foreignBatches.removeAt(foreign)
+            foreignBatches.firstOrNull { it.label == label }?.let { batch ->
+                if (consume) foreignBatches.remove(batch)
                 return Match.Theirs(batch)
             }
-            val byLabel = backfills.values.firstOrNull { it.attached && it.label == label }
-            if (byLabel != null) return Match.Ours(byLabel)
-            // A reply that beat its own request's bookkeeping back to us. There is nothing to
-            // match the label against yet, so fall back to the target.
-            val bf = bufferKey?.let { backfills[it] }?.takeIf { !it.attached }
-            return if (bf != null) Match.Ours(bf) else Match.None
+            backfills.values.firstOrNull { it.attached && it.label == label }?.let { return Match.Ours(it) }
+            // A reply that beat its request's bookkeeping back: only unattached requests remain.
+            return earliestWaiting(bufferKey, consume) { attached, _ -> !attached }
         }
+        // A request that went out with a label expects a labelled reply.
+        return earliestWaiting(bufferKey, consume) { attached, sentLabel -> !attached || sentLabel == null }
+    }
 
+    private class Waiting(val seq: Long, val receiving: Boolean, val match: Match)
+
+    /**
+     * The earliest request on [bufferKey] that [eligible] accepts, given whether it is attached
+     * and the label it went out with. A batch opens on the earliest not yet receiving and
+     * closes on the earliest receiving.
+     */
+    private fun earliestWaiting(
+        bufferKey: String?,
+        consume: Boolean,
+        eligible: (attached: Boolean, label: String?) -> Boolean,
+    ): Match {
         val key = bufferKey ?: return Match.None
-        // Before the backfill lookup, so a catch-up's batch is claimed whether or not a
-        // backfill happens to be open. Left here, it would still be waiting when the user
-        // later scrolls back, and would take that backfill's reply instead.
-        val foreign = foreignBatches.indexOfFirst { it.bufferKey == key && it.label == null }
-        if (foreign >= 0) {
-            val batch = foreignBatches[foreign]
-            if (consume) foreignBatches.removeAt(foreign)
-            return Match.Theirs(batch)
+        val waiting = buildList {
+            backfills[key]?.takeIf { eligible(it.attached, it.label) }
+                ?.let { add(Waiting(it.seq, it.receiving, Match.Ours(it))) }
+            foreignBatches.filter { it.bufferKey == key && eligible(it.attached, it.label) }
+                .forEach { add(Waiting(it.seq, it.receiving, Match.Theirs(it))) }
         }
-
-        val bf = backfills[key] ?: return Match.None
-        // The server sent no label. A backfill that went out with one is expecting a labelled
-        // reply, so this batch is not it.
-        if (bf.attached && bf.label != null) return Match.None
-        return Match.Ours(bf)
+        val pick = waiting.filter { it.receiving == consume }.minByOrNull { it.seq }
+            ?: waiting.minByOrNull { it.seq }
+            ?: return Match.None
+        val match = pick.match
+        if (consume && match is Match.Theirs) foreignBatches.remove(match.batch)
+        return match
     }
 
     /**
@@ -554,12 +628,6 @@ class ChatHistoryController(
 
         /** Ceiling on catch-up requests fired from one CHATHISTORY TARGETS reply. */
         const val MAX_CATCHUP_TARGETS = 40
-
-        /**
-         * How many pages one catch-up attempt walks forward before it stops and leaves the
-         * gap marked. Resumed when the user next opens the buffer.
-         */
-        const val MAX_CATCHUP_ROUNDS = 6
 
         /** How long a divider window stays open after a join or a reconnect. */
         const val DIVIDER_WINDOW_MS = 45_000L

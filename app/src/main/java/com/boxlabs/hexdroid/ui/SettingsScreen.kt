@@ -95,7 +95,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -121,6 +123,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.FontFamily
 import com.boxlabs.hexdroid.ChatFontStyle
 import com.boxlabs.hexdroid.FontChoice
+import com.boxlabs.hexdroid.MediaCache
 import com.boxlabs.hexdroid.NickStyle
 import com.boxlabs.hexdroid.R
 import androidx.compose.material.icons.filled.Check
@@ -508,6 +511,11 @@ fun SettingsScreen(
     var logsBytes by remember { mutableStateOf<Long?>(null) }
     var confirmDeleteLogs by remember { mutableStateOf(false) }
     val logsScope = rememberCoroutineScope()
+
+    // The app's cache folder: its size once measured, and whether a clear is running.
+    var cacheBytes by remember { mutableStateOf<Long?>(null) }
+    var clearingCache by remember { mutableStateOf(false) }
+    val cacheScope = rememberCoroutineScope()
     // Measured with or without a chosen folder: logs written to app storage before a folder was
     // picked stay there, and need the same way out.
     LaunchedEffect(s.logFolderUri) { logsBytes = onMeasureLogs() }
@@ -1055,6 +1063,35 @@ fun SettingsScreen(
                         }
                         Text(stringResource(R.string.setting_previews_wifi_only_desc), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = 8.dp))
                     }
+                }
+            }
+
+            item {
+                LaunchedEffect(Unit) { cacheBytes = withContext(Dispatchers.IO) { MediaCache.diskBytes(ctx) } }
+                Column(Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.setting_media_cache), style = MaterialTheme.typography.titleSmall)
+                    cacheBytes?.let { bytes ->
+                        Text(
+                            stringResource(
+                                R.string.setting_media_cache_size,
+                                android.text.format.Formatter.formatShortFileSize(ctx, bytes),
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                    Text(stringResource(R.string.setting_media_cache_desc), style = MaterialTheme.typography.bodySmall)
+                    OutlinedButton(
+                        onClick = {
+                            clearingCache = true
+                            cacheScope.launch {
+                                MediaCache.clear(ctx)
+                                cacheBytes = withContext(Dispatchers.IO) { MediaCache.diskBytes(ctx) }
+                                clearingCache = false
+                            }
+                        },
+                        enabled = !clearingCache && (cacheBytes ?: 0L) > 0L,
+                        modifier = Modifier.padding(top = 8.dp, bottom = 8.dp).focusHighlight(RoundedCornerShape(50)),
+                    ) { Text(stringResource(R.string.setting_media_cache_clear)) }
                 }
             }
 

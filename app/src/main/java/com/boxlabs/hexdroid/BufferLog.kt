@@ -196,6 +196,11 @@ data class BufferLog(
     fun grownBy(count: Int, maxExtra: Int): BufferLog =
         copy(extraCapacity = (extraCapacity + count).coerceAtMost(maxExtra))
 
+    /** Give up the capacity earned beyond [baseCap] and trim back to it. */
+    fun compacted(baseCap: Int): BufferLog =
+        if (extraCapacity == 0 && messages.size <= baseCap) this
+        else copy(extraCapacity = 0).trimmed(baseCap)
+
     /**
      * Trim the front of the buffer to [baseCap] plus [extraCapacity], removing evicted identities
      * one by one. Two messages sharing a signature lose it when the first is evicted.

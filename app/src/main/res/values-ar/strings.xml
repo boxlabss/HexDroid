@@ -12,6 +12,41 @@
     <string name="welcome_nick_error_empty">لا يمكن أن يكون الاسم المستعار فارغًا</string>
     <string name="welcome_nick_error_invalid">يحتوي الاسم المستعار على أحرف غير صالحة</string>
     <string name="welcome_nick_error_long">يجب ألا يزيد الاسم المستعار عن 16 حرفًا</string>
+    <string name="setup_step">الخطوة %1$d من %2$d</string>
+    <string name="setup_topics_title">ما الذي يهمك؟</string>
+    <string name="setup_topics_subtitle">اختر بعض المواضيع وسنقترح عليك قنوات للانضمام إليها.</string>
+    <string name="setup_topics_loading">جارٍ تحميل الاقتراحات…</string>
+    <string name="setup_topics_unavailable">تعذّر تحميل الاقتراحات الآن. يمكنك تخطي هذه الخطوة والعثور على القنوات لاحقًا من الشبكات.</string>
+    <string name="setup_channels_title">قنوات مقترحة</string>
+    <string name="setup_channels_subtitle">حدّد القنوات التي تريد الانضمام إليها. يمكنك مغادرة أي منها لاحقًا.</string>
+    <string name="setup_channel_users">المستخدمون: %1$s</string>
+    <string name="setup_topic_show_all">عرض الكل (%1$d)</string>
+    <string name="setup_finish">إنهاء</string>
+    <string name="setup_finish_count">إنهاء (%1$d محددة)</string>
+    <string name="discover_title">البحث عن قنوات</string>
+    <string name="discover_join_count">انضمام (%1$d)</string>
+    <string name="discover_search_hint">ابحث عن قنوات</string>
+    <string name="discover_search_clear">مسح البحث</string>
+    <string name="discover_searching">جارٍ البحث…</string>
+    <string name="discover_no_results">لم يتم العثور على قنوات. جرّب كلمة أخرى.</string>
+    <string name="discover_search_failed">البحث غير متاح الآن.</string>
+    <string name="discover_load_more">تحميل المزيد</string>
+    <string name="discover_results_count">النتائج: %1$s</string>
+    <string name="discover_added">مضافة</string>
+    <string name="topic_chat">الدردشة والتسلية</string>
+    <string name="topic_linux">لينكس</string>
+    <string name="topic_programming">البرمجة</string>
+    <string name="topic_gaming">الألعاب</string>
+    <string name="topic_music">الموسيقى والراديو</string>
+    <string name="topic_anime">الأنمي والمانغا</string>
+    <string name="topic_retro">الحوسبة الكلاسيكية</string>
+    <string name="topic_security">الأمان والخصوصية</string>
+    <string name="topic_science">العلوم والفضاء</string>
+    <string name="topic_sports">الرياضة</string>
+    <string name="topic_movies">الأفلام والتلفزيون</string>
+    <string name="topic_books">الكتب والكتابة</string>
+    <string name="topic_news">الأخبار</string>
+    <string name="topic_help">مساعدة IRC</string>
 
     <!-- Common / Navigation -->
     <string name="back">رجوع</string>
@@ -453,6 +488,21 @@
     <string name="networks_move_up">تحريك لأعلى</string>
     <string name="networks_move_down">تحريك لأسفل</string>
     <string name="networks_empty_detail">اختر شبكة لعرض تفاصيلها</string>
+    <string name="networks_open">فتح</string>
+    <string name="networks_summary">%1$d من %2$d متصلة</string>
+    <string name="networks_section_favourites">المفضّلة</string>
+    <string name="networks_section_other">شبكات أخرى</string>
+    <string name="networks_search">البحث في الشبكات</string>
+    <string name="networks_search_empty">لا توجد شبكات مطابقة</string>
+    <string name="networks_info_server">الخادم</string>
+    <string name="networks_info_security">الأمان</string>
+    <string name="networks_info_tls">مشفّر (TLS)</string>
+    <string name="networks_info_plaintext">غير مشفّر</string>
+    <string name="networks_info_account">الحساب</string>
+    <string name="networks_info_lag">التأخير</string>
+    <string name="networks_info_lag_ms">%1$d مللي ثانية</string>
+    <string name="networks_info_proxy">الوكيل</string>
+    <string name="networks_info_bouncer">Bouncer</string>
 
     <!-- Channel / List screen -->
     <string name="list_channels_title">القنوات</string>
@@ -469,7 +519,6 @@
     <string name="chat_quiets_title">الصامتون</string>
     <string name="chat_except_title">الاستثناءات</string>
     <string name="chat_invex_title">استثناءات الدعوة</string>
-    <string name="chat_text_formatting">تنسيق النص</string>
     <string name="chat_send_message">إرسال الرسالة</string>
     <string name="chat_user_list">قائمة المستخدمين</string>
     <string name="chat_drag_reorder">اسحب لإعادة الترتيب</string>
@@ -680,6 +729,10 @@
     <string name="setting_image_previews_desc">السماح بمعاينات الصور وروابط YouTube المنشورة في الدردشة. تُحلّ روابط Twitter/X عبر fxtwitter.com - المعاينات ليست تلقائية.</string>
     <string name="setting_previews_wifi_only">Wi-Fi فقط</string>
     <string name="setting_previews_wifi_only_desc">تحميل المعاينات فقط عند الاتصال بشبكة Wi-Fi لتجنب استهلاك بيانات الهاتف.</string>
+    <string name="setting_media_cache">ذاكرة التخزين المؤقت</string>
+    <string name="setting_media_cache_size">تستخدم الملفات المخزنة مؤقتًا %1$s</string>
+    <string name="setting_media_cache_desc">معاينات الصور وملفات مشغل الفيديو. يبقى حجمها ضمن حد معين وتُنزَّل من جديد عند الحاجة.</string>
+    <string name="setting_media_cache_clear">مسح ذاكرة التخزين المؤقت</string>
     <string name="theme_system_default">إعداد النظام الافتراضي</string>
     <string name="settings_export_backup">تصدير النسخة الاحتياطية</string>
     <string name="settings_restore_backup">استعادة النسخة الاحتياطية</string>
@@ -1519,7 +1572,7 @@
     <string name="vm_ev_message_deleted">(حذف %1$s الرسالة)</string>
     <string name="vm_ev_message_deleted_reason">(حذف %1$s الرسالة: %2$s)</string>
     <string name="vm_history_divider">── سجل الدردشة • آخر رسالة: %1$s ──</string>
-    <string name="vm_history_gap">── لا تزال بعض الرسائل الأقدم مفقودة. أعد فتح هذه المحادثة لمتابعة تحميلها ──</string>
+    <string name="vm_history_gap">هناك رسائل مفقودة هنا. اضغط لتحميلها</string>
 
     <!-- IrcViewModel: notifications -->
     <string name="vm_notif_networks">شبكات (%1$d): %2$s</string>
@@ -1971,6 +2024,11 @@
     <string name="emoji_objects">الأشياء</string>
     <string name="emoji_symbols">الرموز</string>
     <string name="emoji_flags">الأعلام</string>
+    <string name="composer_tab_emoji">رموز تعبيرية</string>
+    <string name="composer_tab_format">التنسيق</string>
+    <string name="composer_cd_picker">التنسيق والرموز التعبيرية ورفع الملفات</string>
+    <string name="chat_fmt_applies_selection">يُطبَّق على النص المحدد</string>
+    <string name="chat_fmt_applies_next">يُطبَّق على ما تكتبه بعد ذلك</string>
     <string name="menu_mentions">الإشارات</string>
     <string name="menu_mentions_count">الإشارات (%1$d)</string>
     <string name="mentions_title">الإشارات</string>

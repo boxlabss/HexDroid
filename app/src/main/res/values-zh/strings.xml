@@ -12,6 +12,41 @@
     <string name="welcome_nick_error_empty">昵称不能为空</string>
     <string name="welcome_nick_error_invalid">昵称包含无效字符</string>
     <string name="welcome_nick_error_long">昵称不能超过 16 个字符</string>
+    <string name="setup_step">第 %1$d 步，共 %2$d 步</string>
+    <string name="setup_topics_title">你对什么感兴趣？</string>
+    <string name="setup_topics_subtitle">选择几个话题，我们会推荐可以加入的频道。</string>
+    <string name="setup_topics_loading">正在加载推荐…</string>
+    <string name="setup_topics_unavailable">暂时无法加载推荐。你可以跳过此步骤，稍后在“网络”中查找频道。</string>
+    <string name="setup_channels_title">推荐频道</string>
+    <string name="setup_channels_subtitle">勾选你想加入的频道。之后可以随时退出。</string>
+    <string name="setup_channel_users">用户数：%1$s</string>
+    <string name="setup_topic_show_all">显示全部（%1$d）</string>
+    <string name="setup_finish">完成</string>
+    <string name="setup_finish_count">完成（已选 %1$d 个）</string>
+    <string name="discover_title">查找频道</string>
+    <string name="discover_join_count">加入（%1$d）</string>
+    <string name="discover_search_hint">搜索频道</string>
+    <string name="discover_search_clear">清除搜索</string>
+    <string name="discover_searching">正在搜索…</string>
+    <string name="discover_no_results">未找到频道。请换个词试试。</string>
+    <string name="discover_search_failed">搜索暂时不可用。</string>
+    <string name="discover_load_more">加载更多</string>
+    <string name="discover_results_count">结果：%1$s 个</string>
+    <string name="discover_added">已添加</string>
+    <string name="topic_chat">闲聊交友</string>
+    <string name="topic_linux">Linux</string>
+    <string name="topic_programming">编程</string>
+    <string name="topic_gaming">游戏</string>
+    <string name="topic_music">音乐与电台</string>
+    <string name="topic_anime">动漫</string>
+    <string name="topic_retro">复古计算机</string>
+    <string name="topic_security">安全与隐私</string>
+    <string name="topic_science">科学与太空</string>
+    <string name="topic_sports">体育</string>
+    <string name="topic_movies">电影与电视</string>
+    <string name="topic_books">读书与写作</string>
+    <string name="topic_news">新闻</string>
+    <string name="topic_help">IRC 帮助</string>
 
     <!-- Common / Navigation -->
     <string name="back">返回</string>
@@ -453,6 +488,21 @@
     <string name="networks_move_up">上移</string>
     <string name="networks_move_down">下移</string>
     <string name="networks_empty_detail">选择一个网络以查看详情</string>
+    <string name="networks_open">打开</string>
+    <string name="networks_summary">已连接 %1$d / %2$d</string>
+    <string name="networks_section_favourites">收藏</string>
+    <string name="networks_section_other">其他网络</string>
+    <string name="networks_search">搜索网络</string>
+    <string name="networks_search_empty">没有匹配的网络</string>
+    <string name="networks_info_server">服务器</string>
+    <string name="networks_info_security">安全</string>
+    <string name="networks_info_tls">已加密 (TLS)</string>
+    <string name="networks_info_plaintext">未加密</string>
+    <string name="networks_info_account">账号</string>
+    <string name="networks_info_lag">延迟</string>
+    <string name="networks_info_lag_ms">%1$d 毫秒</string>
+    <string name="networks_info_proxy">代理</string>
+    <string name="networks_info_bouncer">Bouncer</string>
 
     <!-- Channel / List screen -->
     <string name="list_channels_title">频道</string>
@@ -469,7 +519,6 @@
     <string name="chat_quiets_title">静音</string>
     <string name="chat_except_title">例外</string>
     <string name="chat_invex_title">邀请例外</string>
-    <string name="chat_text_formatting">文本格式</string>
     <string name="chat_send_message">发送消息</string>
     <string name="chat_user_list">用户列表</string>
     <string name="chat_drag_reorder">拖动以重新排序</string>
@@ -680,6 +729,10 @@
     <string name="setting_image_previews_desc">允许预览聊天中发布的图片和 YouTube 链接。Twitter/X 链接通过 fxtwitter.com 解析 - 预览不会自动加载。</string>
     <string name="setting_previews_wifi_only">仅限 Wi-Fi</string>
     <string name="setting_previews_wifi_only_desc">仅在连接 Wi-Fi 时加载预览，以避免消耗移动数据流量。</string>
+    <string name="setting_media_cache">缓存</string>
+    <string name="setting_media_cache_size">缓存文件占用 %1$s</string>
+    <string name="setting_media_cache_desc">图片预览和视频播放器文件。其大小保持在限制之内，需要时会重新下载。</string>
+    <string name="setting_media_cache_clear">清除缓存</string>
     <string name="theme_system_default">系统默认</string>
     <string name="settings_export_backup">导出备份</string>
     <string name="settings_restore_backup">恢复备份</string>
@@ -1519,7 +1572,7 @@
     <string name="vm_ev_message_deleted">（%1$s 删除了一条消息）</string>
     <string name="vm_ev_message_deleted_reason">（%1$s 删除了一条消息：%2$s）</string>
     <string name="vm_history_divider">── 聊天记录 • 最后一条消息：%1$s ──</string>
-    <string name="vm_history_gap">── 仍缺少部分较早的消息。重新打开此对话以继续加载 ──</string>
+    <string name="vm_history_gap">此处缺少部分消息。点按即可加载</string>
 
     <!-- IrcViewModel: notifications -->
     <string name="vm_notif_networks">%1$d 个网络：%2$s</string>
@@ -1971,6 +2024,11 @@
     <string name="emoji_objects">物品</string>
     <string name="emoji_symbols">符号</string>
     <string name="emoji_flags">旗帜</string>
+    <string name="composer_tab_emoji">表情</string>
+    <string name="composer_tab_format">格式</string>
+    <string name="composer_cd_picker">格式、表情和上传</string>
+    <string name="chat_fmt_applies_selection">应用于所选文本</string>
+    <string name="chat_fmt_applies_next">应用于接下来输入的内容</string>
     <string name="menu_mentions">提及</string>
     <string name="menu_mentions_count">提及 (%1$d)</string>
     <string name="mentions_title">提及</string>
